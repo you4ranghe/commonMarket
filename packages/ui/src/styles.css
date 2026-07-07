@@ -1,0 +1,14 @@
+/*
+ * @common-market/ui 스타일 진입점 (소유: publisher)
+ * 소비 방법: 앱 루트(예: apps/web/app/layout.tsx)에서 `import "@common-market/ui/styles.css";`
+ *
+ * 토큰 단일 출처는 docs/design/tokens.json — styles/tokens.css 는 자동 생성 파일이다.
+ */
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/button.css";
+@import "./styles/form.css";
+@import "./styles/badge.css";
+@import "./styles/stepper.css";
+@import "./styles/feedback.css";
+@import "./styles/patterns.css";

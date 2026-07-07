@@ -1,0 +1,11 @@
+{
+  "name": "common-market",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "dev": "pnpm --filter @common-market/web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test"
+  }
+}

@@ -1,0 +1,311 @@
+/* 화면 패턴 컴포넌트 — StatusPanel, StickyActionBar, SelectableCard, CartItemRow.
+ * 근거: docs/design/screens/ 시안 3종 + design-system.md 5~6장. */
+
+/* --- StatusPanel: 아이콘 + 제목 + 설명 + 행동 (signup-login 시안 3장 패턴) --- */
+.cm-status-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cm-space-4);
+  padding: var(--cm-space-12) var(--cm-space-4);
+  text-align: center;
+}
+
+.cm-status-panel__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cm-space-16); /* 64px */
+  height: var(--cm-space-16);
+  border-radius: var(--cm-radius-full);
+  font-size: var(--cm-font-size-3xl);
+}
+
+.cm-status-panel__icon--neutral {
+  background-color: var(--cm-color-bg-surface-alt);
+  color: var(--cm-color-text-caption);
+}
+.cm-status-panel__icon--info {
+  background-color: var(--cm-color-feedback-info-bg);
+  color: var(--cm-color-status-info-600);
+}
+.cm-status-panel__icon--success {
+  background-color: var(--cm-color-feedback-success-bg);
+  color: var(--cm-color-text-success);
+}
+.cm-status-panel__icon--warning {
+  background-color: var(--cm-color-feedback-warning-bg);
+  color: var(--cm-color-text-warning);
+}
+.cm-status-panel__icon--error {
+  background-color: var(--cm-color-feedback-error-bg);
+  color: var(--cm-color-text-error);
+}
+
+.cm-status-panel__title {
+  margin: 0;
+  color: var(--cm-color-text-primary);
+}
+
+.cm-status-panel__desc {
+  margin: 0;
+  font-size: var(--cm-font-size-sm);
+  line-height: var(--cm-line-height-normal);
+  color: var(--cm-color-text-secondary);
+}
+
+.cm-status-panel__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--cm-space-2);
+  width: 100%;
+  max-width: var(--cm-container-form-max-width);
+  margin-top: var(--cm-space-2);
+}
+
+@media (min-width: 768px) {
+  .cm-status-panel__actions {
+    flex-direction: row;
+    justify-content: center;
+    width: auto;
+  }
+}
+
+/* --- StickyActionBar: 모바일 하단 고정 바 (cart/order-payment 시안 공용) --- */
+.cm-sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--cm-space-4);
+  padding: var(--cm-space-3) var(--cm-space-4);
+  padding-bottom: calc(var(--cm-space-3) + env(safe-area-inset-bottom, 0px));
+  background-color: var(--cm-color-bg-surface);
+  border-top: 1px solid var(--cm-color-border-default);
+  /* shadow.lg의 상단 방향 반전 — cart 시안 명시. 토큰(shadow.lgUp) 추가 요청함(README) */
+  box-shadow: 0 -8px 24px rgba(28, 25, 23, 0.12);
+  z-index: var(--cm-z-sticky);
+}
+
+.cm-sticky-bar__summary {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.cm-sticky-bar__summary-label {
+  font-size: var(--cm-font-size-xs);
+  line-height: var(--cm-line-height-normal);
+  color: var(--cm-color-text-secondary);
+}
+
+.cm-sticky-bar__summary-value {
+  color: var(--cm-color-text-primary);
+}
+
+.cm-sticky-bar__actions {
+  flex: 1;
+  display: flex;
+  gap: var(--cm-space-2);
+}
+
+.cm-sticky-bar__actions > * {
+  flex: 1;
+}
+
+/* --- SelectableCard: 배송지 라디오 카드·결제수단 타일 (order-payment 시안 ②③) --- */
+.cm-selectable-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--cm-space-3);
+  box-sizing: border-box;
+  min-height: var(--cm-size-control-lg);
+  padding: var(--cm-space-4);
+  background-color: var(--cm-color-bg-surface);
+  border: 1px solid var(--cm-color-border-default);
+  border-radius: var(--cm-radius-md);
+  cursor: pointer;
+  transition: border-color var(--cm-duration-fast) var(--cm-easing-standard),
+    background-color var(--cm-duration-fast) var(--cm-easing-standard);
+}
+
+.cm-selectable-card:hover {
+  border-color: var(--cm-color-border-strong);
+}
+
+.cm-selectable-card--selected {
+  border: 1.5px solid var(--cm-color-border-focus);
+  background-color: var(--cm-color-bg-secondary-subtle);
+}
+
+.cm-selectable-card--disabled {
+  cursor: not-allowed;
+  color: var(--cm-color-text-disabled);
+  background-color: var(--cm-color-bg-disabled);
+}
+
+.cm-selectable-card__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.cm-selectable-card__input:focus-visible ~ .cm-selectable-card__check,
+.cm-selectable-card:has(.cm-selectable-card__input:focus-visible) {
+  box-shadow: var(--cm-shadow-focus-ring);
+}
+
+.cm-selectable-card__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cm-space-5);
+  height: var(--cm-space-5);
+  flex: none;
+  border-radius: var(--cm-radius-full);
+  color: transparent;
+}
+
+.cm-selectable-card--selected .cm-selectable-card__check {
+  background-color: var(--cm-color-action-secondary);
+  color: var(--cm-color-action-secondary-text);
+}
+
+.cm-selectable-card__content {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--cm-font-size-sm);
+  line-height: var(--cm-line-height-normal);
+  color: var(--cm-color-text-body);
+}
+
+.cm-selectable-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--cm-space-2);
+  font-weight: var(--cm-font-weight-medium);
+  color: var(--cm-color-text-primary);
+}
+
+.cm-selectable-card__desc {
+  margin-top: var(--cm-space-1);
+  font-size: var(--cm-font-size-xs);
+  color: var(--cm-color-text-secondary);
+}
+
+/* --- CartItemRow: 장바구니 상품 행 (cart 시안) --- */
+.cm-cart-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: var(--cm-space-3);
+  align-items: flex-start;
+  padding: var(--cm-space-4) 0;
+  border-bottom: 1px solid var(--cm-color-border-default);
+}
+
+.cm-cart-row__thumb {
+  position: relative;
+  width: var(--cm-space-20); /* 80px */
+  height: var(--cm-space-20);
+  border-radius: var(--cm-radius-sm);
+  overflow: hidden;
+  background-color: var(--cm-color-bg-surface-alt);
+}
+
+.cm-cart-row__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 품절/판매 중지: 썸네일만 40% 흐림 (행 텍스트는 토큰 강등으로 처리 — opacity 아님) */
+.cm-cart-row--unavailable .cm-cart-row__thumb img {
+  opacity: 0.4;
+}
+
+.cm-cart-row__main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-1);
+}
+
+.cm-cart-row__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cm-space-2);
+}
+
+.cm-cart-row__name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--cm-font-size-sm);
+  font-weight: var(--cm-font-weight-regular);
+  line-height: var(--cm-line-height-normal);
+  color: var(--cm-color-text-body);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cm-cart-row__option {
+  font-size: var(--cm-font-size-xs);
+  line-height: var(--cm-line-height-normal);
+  color: var(--cm-color-text-secondary);
+}
+
+.cm-cart-row__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cm-space-1);
+}
+
+.cm-cart-row__price {
+  font-size: var(--cm-font-size-sm);
+  font-weight: var(--cm-font-weight-medium);
+  line-height: var(--cm-line-height-normal);
+  color: var(--cm-color-text-primary);
+}
+
+.cm-cart-row__price-change {
+  display: flex;
+  align-items: center;
+  gap: var(--cm-space-2);
+  font-size: var(--cm-font-size-xs);
+  line-height: var(--cm-line-height-normal);
+  color: var(--cm-color-text-warning);
+}
+
+.cm-cart-row__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cm-space-3);
+  margin-top: var(--cm-space-2);
+}
+
+.cm-cart-row__total {
+  color: var(--cm-color-text-primary);
+}
+
+/* 품절/판매 중지: 행 텍스트 text.disabled 강등 — 라벨·삭제 버튼 대비는 유지 (6장 라벨 규칙) */
+.cm-cart-row--unavailable .cm-cart-row__name,
+.cm-cart-row--unavailable .cm-cart-row__option,
+.cm-cart-row--unavailable .cm-cart-row__price,
+.cm-cart-row--unavailable .cm-cart-row__total {
+  color: var(--cm-color-text-disabled);
+}
+
+.cm-cart-row__remove-slot {
+  flex: none;
+}

@@ -1,0 +1,462 @@
+// Prisma 스키마 초안 — Phase 1 (DB 연결 없음, 정의까지만)
+//
+// 설계 근거:
+// - 상품 3층 속성 구조: 공통 속성=정형 컬럼(Product), 카테고리별 속성=정의 테이블
+//   (AttributeDefinition) + JSON 값(Product.attributes), 옵션=ProductVariant.
+//   → specs/product-attributes.md 3장. 새 카테고리·속성 추가 = 데이터 추가(무배포).
+// - 주문 스냅샷: OrderItem에 상품명·옵션·단가를 복사 저장 (order-payment.md 5.2).
+// - 정책 수치(배송비 등)는 PolicySetting 데이터로 관리 (shipping.md 제3조 요청사항).
+// - 탈퇴 회원의 주문은 보존 (전자상거래법 거래기록 5년 — signup-login.md 5장).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- 회원 (specs/signup-login.md) ----------
+
+enum UserStatus {
+  PENDING // 이메일 인증 대기
+  ACTIVE
+  LOCKED // 로그인 연속 실패 잠금
+  WITHDRAWN // 탈퇴 — 거래기록 보존을 위해 행은 유지
+}
+
+model User {
+  id                 String     @id @default(cuid())
+  email              String     @unique // 소문자 정규화 저장
+  passwordHash       String
+  name               String
+  status             UserStatus @default(PENDING)
+  agreedTermsVersion String
+  agreedAt           DateTime
+  marketingOptIn     Boolean    @default(false)
+  failedLoginCount   Int        @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  withdrawnAt        DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  addresses  Address[]
+  authTokens AuthToken[]
+  cartItems  CartItem[]
+  orders     Order[]
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  userId     String
+  recipient  String
+  phone      String
+  postalCode String // 배송 지역 판별 기준 (shipping.md 제3조 2항)
+  address1   String
+  address2   String
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFICATION // 유효 24시간
+  PASSWORD_RESET // 유효 1시간
+}
+
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  type      AuthTokenType
+  token     String        @unique
+  expiresAt DateTime
+  usedAt    DateTime? // 1회용 — 사용 후 기록
+  createdAt DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+// ---------- 카탈로그 (specs/product-attributes.md) ----------
+
+// 카테고리 트리 — 데이터로 관리 (2장: 코드 하드코딩 금지, 사료·간식 확장 E9-4 대비)
+model Category {
+  id        String  @id @default(cuid())
+  code      String  @unique // 안정 식별자 (예: "toys")
+  name      String
+  parentId  String? // null = 대분류
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  parent     Category?           @relation("CategoryTree", fields: [parentId], references: [id])
+  children   Category[]          @relation("CategoryTree")
+  attributes CategoryAttribute[]
+  products   Product[]
+
+  @@index([parentId])
+}
+
+enum AttributeType {
+  TEXT
+  SELECT
+  MULTI_SELECT
+  NUMBER
+  BOOLEAN
+}
+
+// 카테고리별 속성 정의 — 새 속성 추가 = 행 추가 (3.2장)
+model AttributeDefinition {
+  id            String        @id @default(cuid())
+  code          String        @unique // 상품 attributes JSON의 키 (예: "target-animal")
+  name          String
+  type          AttributeType
+  allowedValues Json? // SELECT/MULTI_SELECT 허용값 배열
+  unit          String? // NUMBER 단위 (예: "ml", "매")
+  isFilterable  Boolean       @default(false) // 목록 필터 노출 (초기: 대상 동물)
+  sortOrder     Int           @default(0) // 상세 "상품 정보" 표 순서
+  isActive      Boolean       @default(true) // 삭제 대신 비활성 — 기존 값 보존 (5장)
+
+  categories CategoryAttribute[]
+}
+
+// 속성 ↔ 카테고리 바인딩 (적용 카테고리 + 필수 여부)
+model CategoryAttribute {
+  categoryId            String
+  attributeDefinitionId String
+  isRequired            Boolean @default(false)
+
+  category  Category            @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  attribute AttributeDefinition @relation(fields: [attributeDefinitionId], references: [id], onDelete: Cascade)
+
+  @@id([categoryId, attributeDefinitionId])
+}
+
+enum SaleStatus {
+  ON_SALE // 판매중
+  SOLD_OUT // 품절 — 전 variant 재고 0 시 자동 전환 (4장 규칙 1)
+  SUSPENDED // 판매중지 (관리자 수동)
+}
+
+model Product {
+  id                 String     @id @default(cuid())
+  name               String
+  listPrice          Int // 정가 (원) — 할인 표시 기준
+  salePrice          Int // 대표 판매가 (원) — variant별 가격은 ProductVariant.price
+  categoryId         String // 소분류 1개 소속 (2장)
+  status             SaleStatus @default(SUSPENDED)
+  description        String     @default("") // rich text
+  images             Json       @default("[]") // 이미지 URL 배열, 최소 1장
+  isReturnRestricted Boolean    @default(false) // 반품 제한 품목 (반품 제2조 5항 고지)
+  attributes         Json       @default("{}") // 카테고리별 유연 속성 { code: value }
+  optionAxes         Json       @default("[]") // 옵션 축 코드 배열, 최대 2축 (3.3장)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  category     Category         @relation(fields: [categoryId], references: [id])
+  variants     ProductVariant[]
+  priceHistory PriceHistory[]
+
+  @@index([categoryId, status])
+}
+
+// variant = 옵션 값 조합 1개. 재고·판매가는 variant 단위 (3.3장)
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  sku       String? @unique
+  options   Json    @default("{}") // { size: "M", color: "그레이" } / 단일 상품은 {}
+  price     Int // variant 판매가 (원)
+  stock     Int     @default(0)
+  isActive  Boolean @default(true)
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+// 가격 변경 이력 — 관리 목적, 주문 스냅샷과 별개 (4장 규칙 5)
+model PriceHistory {
+  id        String   @id @default(cuid())
+  productId String
+  variantId String? // null = 상품 대표가 변경
+  price     Int
+  changedAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, changedAt])
+}
+
+// ---------- 장바구니 (specs/cart.md) ----------
+
+// 단가·상품명은 저장하지 않음 — 조회 시점 현재가 표시 (6장).
+// 비회원 장바구니는 클라이언트 로컬 저장 (서버 테이블은 회원 전용).
+model CartItem {
+  id        String   @id @default(cuid())
+  userId    String
+  variantId String
+  quantity  Int // 1~99, 실시간 재고 이내
+  selected  Boolean  @default(true)
+  addedAt   DateTime @default(now())
+  updatedAt DateTime @updatedAt // 보존 90일 산정 기준
+
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, variantId]) // 동일 상품·옵션 재담기 = 수량 합산 (7장)
+  @@index([updatedAt])
+}
+
+// ---------- 주문 (specs/order-payment.md) ----------
+
+enum OrderStatus {
+  PENDING_PAYMENT // 결제대기
+  PAID // 결제완료
+  PREPARING // 배송준비
+  SHIPPING // 배송중
+  DELIVERED // 배송완료
+  CONFIRMED // 구매확정
+  CANCELLED // 취소 (결제대기/결제완료에서만)
+  EXPIRED // 결제 미확정 30분 만료
+}
+
+enum ShippingRegion {
+  STANDARD
+  JEJU
+  ISLAND
+}
+
+model Order {
+  id      String      @id @default(cuid())
+  orderNo String      @unique // 노출용 — 내부 id와 분리, 추측 불가 (5.5)
+  userId  String
+  status  OrderStatus @default(PENDING_PAYMENT)
+
+  // 금액 (스냅샷, 원)
+  itemsSubtotal Int
+  shippingFee   Int // 지역 추가비 포함
+  totalAmount   Int
+
+  // 배송 관련 스냅샷
+  shippingRegion        ShippingRegion @default(STANDARD)
+  isFreeShippingApplied Boolean        @default(false) // 환불 소급 정산 판단 (환불 제4조 3항)
+  recipient             String
+  phone                 String
+  postalCode            String
+  address1              String
+  address2              String
+  requestNote           String?
+
+  // 환불 정산 누계 (부분 반품 반복 대비 — 환불 제4조 3항)
+  refundedItemsTotal     Int     @default(0)
+  retroactiveFeeApplied  Boolean @default(false) // 무료배송 소급 공제 1회 제한
+
+  createdAt   DateTime  @default(now())
+  paidAt      DateTime?
+  deliveredAt DateTime?
+  confirmedAt DateTime?
+  cancelledAt DateTime?
+
+  user           User                 @relation(fields: [userId], references: [id])
+  items          OrderItem[]
+  payments       Payment[]
+  refunds        Refund[]
+  returnRequests ReturnRequest[]
+  statusHistory  OrderStatusHistory[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt]) // 만료·자동확정 배치 조회
+}
+
+// 주문 항목 — 상품명·옵션·단가 스냅샷 (5.2: 이후 상품 변경 무영향)
+model OrderItem {
+  id                 String  @id @default(cuid())
+  orderId            String
+  productId          String // 참조용 (스냅샷이 원본)
+  variantId          String
+  productName        String // 스냅샷
+  optionLabel        String // 스냅샷 (예: "사이즈 M / 그레이")
+  unitPrice          Int // 스냅샷 (원)
+  quantity           Int
+  isReturnRestricted Boolean @default(false) // 주문서 고지 스냅샷 (반품 제2조 5항)
+
+  order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id])
+
+  @@index([orderId])
+}
+
+model OrderStatusHistory {
+  id         String       @id @default(cuid())
+  orderId    String
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  reason     String?
+  changedAt  DateTime     @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, changedAt])
+}
+
+// ---------- 결제 (specs/order-payment.md 5.6~5.7) ----------
+
+enum PaymentProvider {
+  TOSS_PAYMENTS
+  PORTONE
+}
+
+enum PaymentMethod {
+  CARD
+  EASY_PAY
+  VIRTUAL_ACCOUNT // Phase 3
+}
+
+enum PaymentStatus {
+  READY
+  APPROVED
+  PARTIAL_CANCELLED
+  CANCELLED
+  FAILED
+  EXPIRED
+}
+
+model Payment {
+  id                   String          @id @default(cuid())
+  orderId              String
+  provider             PaymentProvider
+  method               PaymentMethod?
+  status               PaymentStatus   @default(READY)
+  attemptKey           String          @unique // 주문당 결제 시도 멱등키 (5.6)
+  pgPaymentKey         String?         @unique // PG 거래 키
+  amount               Int
+  totalCancelledAmount Int             @default(0) // 부분 취소 누계
+  approvedAt           DateTime?
+  failCode             String?
+  failMessage          String?
+  createdAt            DateTime        @default(now())
+
+  order   Order    @relation(fields: [orderId], references: [id])
+  refunds Refund[]
+
+  @@index([orderId])
+}
+
+// PG 웹훅 수신 기록 — 중복 수신 무시 (5.6)
+model PgWebhookLog {
+  id           String   @id @default(cuid())
+  provider     PaymentProvider
+  eventType    String
+  pgPaymentKey String
+  payload      Json
+  receivedAt   DateTime @default(now())
+
+  @@unique([provider, pgPaymentKey, eventType]) // 중복 이벤트 차단
+}
+
+// ---------- 반품·교환 (policies/return-exchange.md 제5조) ----------
+
+enum ReturnType {
+  RETURN
+  EXCHANGE // 동일 상품 옵션 변경/재발송만 (반품 제3조)
+}
+
+enum ReturnStatus {
+  REQUESTED // 신청
+  RECEIVED // 접수 확인
+  COLLECTING // 상품 회수 중
+  INSPECTING // 검수
+  APPROVED // 승인 → 환불/재발송
+  REJECTED // 반려 → 사유 통지 + 상품 반환
+}
+
+enum FaultParty {
+  CUSTOMER // 단순 변심·주문 착오 — 배송비 고객 부담
+  SELLER // 불량·오배송·파손 — 판매자 부담
+}
+
+model ReturnRequest {
+  id           String       @id @default(cuid())
+  orderId      String
+  type         ReturnType
+  status       ReturnStatus @default(REQUESTED)
+  faultParty   FaultParty
+  reason       String
+  items        Json // [{ orderItemId, quantity }]
+  rejectReason String?
+  requestedAt  DateTime     @default(now())
+  completedAt  DateTime?
+
+  order   Order    @relation(fields: [orderId], references: [id])
+  refunds Refund[]
+
+  @@index([orderId, status])
+}
+
+// ---------- 환불 (policies/refund.md 제4조·제5조) ----------
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  COMPLETED
+  FAILED
+}
+
+enum RefundReason {
+  ORDER_CANCEL // 발송 전 취소
+  SELLER_FAULT // 품절·오배송·불량
+  PAYMENT_ISSUE // 중복 결제, 승인 후 주문 생성 실패
+  CHANGE_OF_MIND // 단순 변심 반품
+}
+
+enum RefundMethod {
+  PG_CANCEL // 원 결제수단 취소 (원칙)
+  BANK_TRANSFER // 원 수단 취소 불가 시 대체
+}
+
+model Refund {
+  id              String       @id @default(cuid())
+  orderId         String
+  paymentId       String?
+  returnRequestId String?
+  reason          RefundReason
+  status          RefundStatus @default(REQUESTED)
+  method          RefundMethod @default(PG_CANCEL)
+
+  // 금액 내역 — 상품/배송비/공제 기록 의무 (환불 제5조 2항, 원)
+  itemsRefund    Int
+  shippingRefund Int  @default(0)
+  deductionTotal Int  @default(0)
+  totalRefund    Int
+  deductions     Json @default("[]") // [{ type, amount, description }] — 통지 명시용
+
+  pgCancelKey String? // PG 취소 멱등키
+  requestedAt DateTime  @default(now())
+  completedAt DateTime?
+  failReason  String?
+
+  order         Order          @relation(fields: [orderId], references: [id])
+  payment       Payment?       @relation(fields: [paymentId], references: [id])
+  returnRequest ReturnRequest? @relation(fields: [returnRequestId], references: [id])
+
+  @@index([orderId])
+  @@index([status])
+}
+
+// ---------- 정책 설정값 (무배포 교체) ----------
+
+// 배송비·공제액·기간 등 정책 수치를 데이터로 관리 — 택배사 계약/3PL 전환 시
+// 코드 수정 없이 교체 (shipping.md 제3조 요청사항). 도서산간 우편번호 목록도 여기 저장.
+model PolicySetting {
+  key       String   @id // 예: "shipping.config", "refund.config", "shipping.islandPostalCodes"
+  value     Json
+  updatedAt DateTime @updatedAt
+}

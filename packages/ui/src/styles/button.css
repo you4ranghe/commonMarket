@@ -1,0 +1,123 @@
+/* Button — design-system.md 3장. 값은 토큰 변수만 사용. */
+
+.cm-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cm-space-2);
+  box-sizing: border-box;
+  height: var(--cm-size-control-md);
+  padding: 0 var(--cm-space-5);
+  border: none;
+  border-radius: var(--cm-radius-md);
+  font-family: var(--cm-font-family-base);
+  font-size: var(--cm-font-size-md);
+  font-weight: var(--cm-font-weight-semibold);
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--cm-duration-fast) var(--cm-easing-standard),
+    color var(--cm-duration-fast) var(--cm-easing-standard),
+    border-color var(--cm-duration-fast) var(--cm-easing-standard);
+}
+
+/* 크기 */
+.cm-btn--sm {
+  height: var(--cm-size-control-sm);
+  padding: 0 var(--cm-space-4);
+  font-size: var(--cm-font-size-sm);
+}
+
+.cm-btn--lg {
+  height: var(--cm-size-control-lg);
+}
+
+.cm-btn--full {
+  width: 100%;
+}
+
+/* Primary — 화면당 1개 원칙 */
+.cm-btn--primary {
+  background-color: var(--cm-color-action-primary);
+  color: var(--cm-color-action-primary-text);
+}
+.cm-btn--primary:hover:not(:disabled) {
+  background-color: var(--cm-color-action-primary-hover);
+}
+.cm-btn--primary:active:not(:disabled) {
+  background-color: var(--cm-color-action-primary-active);
+}
+
+/* Secondary — 보조 행동 */
+.cm-btn--secondary {
+  background-color: var(--cm-color-bg-surface);
+  color: var(--cm-color-action-primary);
+  border: 1px solid var(--cm-color-action-primary);
+}
+.cm-btn--secondary:hover:not(:disabled) {
+  background-color: var(--cm-color-bg-brand-subtle);
+}
+
+/* Tertiary — 낮은 행동 */
+.cm-btn--tertiary {
+  background-color: transparent;
+  color: var(--cm-color-text-secondary);
+}
+.cm-btn--tertiary:hover:not(:disabled) {
+  background-color: var(--cm-color-bg-surface-alt);
+}
+
+/* Danger — 파괴적 확정 (hover는 status.error.700 원시 스케일 사용
+ * — 시맨틱 dangerHover 토큰 부재, 디자이너에게 추가 요청함. README 참조) */
+.cm-btn--danger {
+  background-color: var(--cm-color-action-danger);
+  color: var(--cm-color-action-danger-text);
+}
+.cm-btn--danger:hover:not(:disabled) {
+  background-color: var(--cm-color-status-error-700);
+}
+
+/* disabled — 모든 위계 공통 */
+.cm-btn:disabled {
+  background-color: var(--cm-color-action-disabled-bg);
+  color: var(--cm-color-action-disabled-text);
+  border-color: var(--cm-color-border-disabled);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* loading — 텍스트를 스피너로 교체, 너비 유지(레이아웃 점프 금지) */
+.cm-btn--loading .cm-btn__label {
+  visibility: hidden;
+}
+.cm-btn--loading .cm-btn__spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 아이콘 전용 버튼 (장바구니 행 삭제 [×] 등) — 터치 타깃 44px 보장 */
+.cm-btn--icon {
+  width: var(--cm-size-control-md);
+  min-width: var(--cm-size-control-md);
+  padding: 0;
+}
+
+/* TextLink — 문장 내 이동 */
+.cm-textlink {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--cm-font-family-base);
+  font-size: inherit;
+  color: var(--cm-color-text-link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cm-textlink:hover {
+  color: var(--cm-color-text-link-hover);
+}

@@ -1,0 +1,84 @@
+/* QuantityStepper — design-system.md 4.5장. 높이 36px(control.sm), radius.sm. */
+
+.cm-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: var(--cm-size-control-sm);
+  border: 1px solid var(--cm-color-border-default);
+  border-radius: var(--cm-radius-sm);
+  background-color: var(--cm-color-bg-surface);
+  overflow: hidden;
+}
+
+.cm-stepper__btn {
+  /* 4.5장 명시 규격: 폭 32px = spacing.8 */
+  width: var(--cm-space-8);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cm-color-text-secondary);
+  font-size: var(--cm-font-size-md);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--cm-duration-fast) var(--cm-easing-standard);
+}
+
+.cm-stepper__btn:hover:not(:disabled) {
+  background-color: var(--cm-color-bg-surface-alt);
+}
+
+.cm-stepper__btn:disabled {
+  color: var(--cm-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.cm-stepper__input {
+  /* 4.5장 명시 규격: 폭 40px = spacing.10, 중앙 정렬, 숫자 직접 입력 */
+  width: var(--cm-space-10);
+  padding: 0;
+  border: none;
+  border-left: 1px solid var(--cm-color-border-default);
+  border-right: 1px solid var(--cm-color-border-default);
+  text-align: center;
+  font-family: var(--cm-font-family-number);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  font-size: var(--cm-font-size-sm);
+  color: var(--cm-color-text-primary);
+  background-color: var(--cm-color-bg-surface);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.cm-stepper__input::-webkit-outer-spin-button,
+.cm-stepper__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.cm-stepper__input:focus-visible {
+  outline: none;
+  box-shadow: var(--cm-shadow-focus-ring);
+}
+
+.cm-stepper__input:disabled {
+  background-color: var(--cm-color-bg-disabled);
+  color: var(--cm-color-text-disabled);
+}
+
+/* 행 로딩: 값 자리에 인라인 스피너 */
+.cm-stepper__loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cm-space-10);
+  border-left: 1px solid var(--cm-color-border-default);
+  border-right: 1px solid var(--cm-color-border-default);
+  color: var(--cm-color-text-secondary);
+}
+
+.cm-stepper__loading .cm-spinner {
+  width: var(--cm-space-4);
+  height: var(--cm-space-4);
+}

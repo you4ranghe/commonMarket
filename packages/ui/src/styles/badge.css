@@ -1,0 +1,59 @@
+/* Badge — design-system.md 6장. caption + medium, 패딩 spacing.1/2, radius.xs, 아이콘 12px. */
+
+.cm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cm-space-1);
+  padding: var(--cm-space-1) var(--cm-space-2);
+  border-radius: var(--cm-radius-xs);
+  font-size: var(--cm-font-size-xs);
+  font-weight: var(--cm-font-weight-medium);
+  line-height: var(--cm-line-height-normal);
+  white-space: nowrap;
+}
+
+.cm-badge__icon {
+  display: inline-flex;
+  width: var(--cm-space-3); /* 12px */
+  height: var(--cm-space-3);
+  flex: none;
+}
+
+.cm-badge--dog {
+  background-color: var(--cm-color-badge-dog-bg);
+  color: var(--cm-color-badge-dog-text);
+}
+.cm-badge--cat {
+  background-color: var(--cm-color-badge-cat-bg);
+  color: var(--cm-color-badge-cat-text);
+}
+.cm-badge--all {
+  background-color: var(--cm-color-badge-all-bg);
+  color: var(--cm-color-badge-all-text);
+}
+.cm-badge--soldout {
+  background-color: var(--cm-color-badge-soldout-bg);
+  color: var(--cm-color-badge-soldout-text);
+}
+.cm-badge--stopped {
+  background-color: var(--cm-color-badge-stopped-bg);
+  color: var(--cm-color-badge-stopped-text);
+}
+.cm-badge--price-changed {
+  background-color: var(--cm-color-badge-price-changed-bg);
+  color: var(--cm-color-badge-price-changed-text);
+}
+.cm-badge--free-shipping {
+  background-color: var(--cm-color-badge-free-shipping-bg);
+  color: var(--cm-color-badge-free-shipping-text);
+}
+.cm-badge--return-restricted {
+  background-color: var(--cm-color-badge-return-restricted-bg);
+  color: var(--cm-color-badge-return-restricted-text);
+}
+
+/* 기본 배송지 등 중립 뱃지 (order-payment 시안 ②) — all과 동일 슬롯 */
+.cm-badge--neutral {
+  background-color: var(--cm-color-badge-all-bg);
+  color: var(--cm-color-badge-all-text);
+}

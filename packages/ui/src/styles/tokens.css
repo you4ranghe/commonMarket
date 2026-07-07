@@ -1,0 +1,250 @@
+/*
+ * tokens.css — 자동 생성 파일. 직접 수정 금지.
+ * 단일 출처: docs/design/tokens.json (v0.2.0, 2026-07-07)
+ * 재생성: packages/ui/scripts/generate-tokens.mjs  (pnpm --filter @common-market/ui tokens)
+ */
+:root {
+  /* --- color: 원시 스케일 (시맨틱 우선 — 예외 사용 시 design-system.md에 사례 등록) --- */
+  --cm-color-brand-primary-50: #FDF3EC;
+  --cm-color-brand-primary-100: #FAE3D3;
+  --cm-color-brand-primary-200: #F5C6A8;
+  --cm-color-brand-primary-300: #EDA277;
+  --cm-color-brand-primary-400: #E17D4A;
+  --cm-color-brand-primary-500: #CE5F27;
+  --cm-color-brand-primary-600: #B14E1C;
+  --cm-color-brand-primary-700: #8F3F18;
+  --cm-color-brand-primary-800: #713214;
+  --cm-color-brand-primary-900: #5C2A12;
+  --cm-color-brand-secondary-50: #ECF6F3;
+  --cm-color-brand-secondary-100: #D5EBE4;
+  --cm-color-brand-secondary-200: #ABD6C9;
+  --cm-color-brand-secondary-300: #7CBCAA;
+  --cm-color-brand-secondary-400: #4EA18B;
+  --cm-color-brand-secondary-500: #2A8570;
+  --cm-color-brand-secondary-600: #1F6E5C;
+  --cm-color-brand-secondary-700: #195A4C;
+  --cm-color-brand-secondary-800: #14483D;
+  --cm-color-brand-secondary-900: #103A32;
+  --cm-color-neutral-0: #FFFFFF;
+  --cm-color-neutral-50: #FAFAF8;
+  --cm-color-neutral-100: #F4F2EE;
+  --cm-color-neutral-200: #E7E4DE;
+  --cm-color-neutral-300: #D3CFC7;
+  --cm-color-neutral-400: #A8A29A;
+  --cm-color-neutral-500: #79736B;
+  --cm-color-neutral-600: #57534C;
+  --cm-color-neutral-700: #44403B;
+  --cm-color-neutral-800: #292524;
+  --cm-color-neutral-900: #1C1917;
+  --cm-color-status-error-50: #FCEEED;
+  --cm-color-status-error-100: #F8D7D5;
+  --cm-color-status-error-600: #B3261E;
+  --cm-color-status-error-700: #8C1D18;
+  --cm-color-status-warning-50: #FEF6EC;
+  --cm-color-status-warning-100: #FCE8CC;
+  --cm-color-status-warning-600: #B45309;
+  --cm-color-status-warning-700: #92400E;
+  --cm-color-status-success-50: #EDF7EF;
+  --cm-color-status-success-100: #D7EDDC;
+  --cm-color-status-success-600: #166534;
+  --cm-color-status-success-700: #14532D;
+  --cm-color-status-info-50: #EDF4FC;
+  --cm-color-status-info-100: #D8E7F8;
+  --cm-color-status-info-600: #1D66C2;
+  --cm-color-status-info-700: #17528F;
+
+  /* --- color: 시맨틱 (퍼블리셔 1차 바인딩 대상) --- */
+  --cm-color-text-primary: #1C1917;
+  --cm-color-text-body: #44403B;
+  --cm-color-text-secondary: #57534C;
+  --cm-color-text-caption: #79736B;
+  --cm-color-text-disabled: #A8A29A;
+  --cm-color-text-inverse: #FFFFFF;
+  --cm-color-text-link: #B14E1C;
+  --cm-color-text-link-hover: #8F3F18;
+  --cm-color-text-error: #B3261E;
+  --cm-color-text-success: #166534;
+  --cm-color-text-warning: #92400E;
+  --cm-color-bg-page: #FAFAF8;
+  --cm-color-bg-surface: #FFFFFF;
+  --cm-color-bg-surface-alt: #F4F2EE;
+  --cm-color-bg-brand-subtle: #FDF3EC;
+  --cm-color-bg-secondary-subtle: #ECF6F3;
+  --cm-color-bg-disabled: #E7E4DE;
+  --cm-color-bg-overlay: rgba(28, 25, 23, 0.55);
+  --cm-color-bg-skeleton: #E7E4DE;
+  --cm-color-border-default: #E7E4DE;
+  --cm-color-border-strong: #D3CFC7;
+  --cm-color-border-focus: #2A8570;
+  --cm-color-border-error: #B3261E;
+  --cm-color-border-disabled: #E7E4DE;
+  --cm-color-action-primary: #B14E1C;
+  --cm-color-action-primary-hover: #8F3F18;
+  --cm-color-action-primary-active: #713214;
+  --cm-color-action-primary-text: #FFFFFF;
+  --cm-color-action-secondary: #1F6E5C;
+  --cm-color-action-secondary-hover: #195A4C;
+  --cm-color-action-secondary-text: #FFFFFF;
+  --cm-color-action-danger: #B3261E;
+  --cm-color-action-danger-text: #FFFFFF;
+  --cm-color-action-disabled-bg: #E7E4DE;
+  --cm-color-action-disabled-text: #A8A29A;
+  --cm-color-feedback-error-bg: #FCEEED;
+  --cm-color-feedback-error-text: #8C1D18;
+  --cm-color-feedback-warning-bg: #FEF6EC;
+  --cm-color-feedback-warning-text: #92400E;
+  --cm-color-feedback-success-bg: #EDF7EF;
+  --cm-color-feedback-success-text: #14532D;
+  --cm-color-feedback-info-bg: #EDF4FC;
+  --cm-color-feedback-info-text: #17528F;
+  --cm-color-badge-dog-bg: #FDF3EC;
+  --cm-color-badge-dog-text: #8F3F18;
+  --cm-color-badge-cat-bg: #ECF6F3;
+  --cm-color-badge-cat-text: #195A4C;
+  --cm-color-badge-all-bg: #F4F2EE;
+  --cm-color-badge-all-text: #57534C;
+  --cm-color-badge-soldout-bg: #F4F2EE;
+  --cm-color-badge-soldout-text: #57534C;
+  --cm-color-badge-stopped-bg: #F4F2EE;
+  --cm-color-badge-stopped-text: #57534C;
+  --cm-color-badge-price-changed-bg: #FEF6EC;
+  --cm-color-badge-price-changed-text: #92400E;
+  --cm-color-badge-free-shipping-bg: #ECF6F3;
+  --cm-color-badge-free-shipping-text: #195A4C;
+  --cm-color-badge-return-restricted-bg: #FEF6EC;
+  --cm-color-badge-return-restricted-text: #92400E;
+
+  /* --- typography --- */
+  --cm-font-family-base: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  --cm-font-family-number: 'Pretendard Variable', Pretendard, sans-serif;
+  --cm-font-weight-regular: 400;
+  --cm-font-weight-medium: 500;
+  --cm-font-weight-semibold: 600;
+  --cm-font-weight-bold: 700;
+  --cm-font-size-xs: 0.75rem;
+  --cm-font-size-sm: 0.875rem;
+  --cm-font-size-md: 1rem;
+  --cm-font-size-lg: 1.125rem;
+  --cm-font-size-xl: 1.25rem;
+  --cm-font-size-2xl: 1.5rem;
+  --cm-font-size-3xl: 1.75rem;
+  --cm-font-size-4xl: 2.125rem;
+  --cm-line-height-tight: 1.3;
+  --cm-line-height-normal: 1.5;
+  --cm-line-height-relaxed: 1.7;
+
+  /* --- spacing (4px 배수, rem) --- */
+  --cm-space-0: 0;
+  --cm-space-1: 0.25rem;
+  --cm-space-2: 0.5rem;
+  --cm-space-3: 0.75rem;
+  --cm-space-4: 1rem;
+  --cm-space-5: 1.25rem;
+  --cm-space-6: 1.5rem;
+  --cm-space-8: 2rem;
+  --cm-space-10: 2.5rem;
+  --cm-space-12: 3rem;
+  --cm-space-16: 4rem;
+  --cm-space-20: 5rem;
+
+  /* --- radius --- */
+  --cm-radius-xs: 0.25rem;
+  --cm-radius-sm: 0.5rem;
+  --cm-radius-md: 0.75rem;
+  --cm-radius-lg: 1rem;
+  --cm-radius-xl: 1.5rem;
+  --cm-radius-full: 9999px;
+
+  /* --- shadow --- */
+  --cm-shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.06);
+  --cm-shadow-md: 0 2px 8px rgba(28, 25, 23, 0.08);
+  --cm-shadow-lg: 0 8px 24px rgba(28, 25, 23, 0.12);
+  --cm-shadow-focus-ring: 0 0 0 3px rgba(42, 133, 112, 0.35);
+
+  /* --- size --- */
+  --cm-size-control-sm: 2.25rem;
+  --cm-size-control-md: 2.75rem;
+  --cm-size-control-lg: 3.25rem;
+  --cm-container-max-width: 75rem;
+  --cm-container-form-max-width: 26.25rem;
+
+  /* --- motion --- */
+  --cm-duration-fast: 120ms;
+  --cm-duration-normal: 200ms;
+  --cm-duration-slow: 320ms;
+  --cm-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* --- z-index --- */
+  --cm-z-dropdown: 100;
+  --cm-z-sticky: 200;
+  --cm-z-modal: 1000;
+  --cm-z-toast: 1100;
+  --cm-z-payment-overlay: 1200;
+}
+
+/* --- textStyle 프리셋 (tokens.json typography.textStyle) --- */
+.cm-text-display {
+  font-size: var(--cm-font-size-4xl);
+  font-weight: var(--cm-font-weight-bold);
+  line-height: var(--cm-line-height-tight);
+}
+.cm-text-h1 {
+  font-size: var(--cm-font-size-3xl);
+  font-weight: var(--cm-font-weight-bold);
+  line-height: var(--cm-line-height-tight);
+}
+.cm-text-h2 {
+  font-size: var(--cm-font-size-2xl);
+  font-weight: var(--cm-font-weight-semibold);
+  line-height: var(--cm-line-height-tight);
+}
+.cm-text-h3 {
+  font-size: var(--cm-font-size-xl);
+  font-weight: var(--cm-font-weight-semibold);
+  line-height: var(--cm-line-height-normal);
+}
+.cm-text-body-lg {
+  font-size: var(--cm-font-size-lg);
+  font-weight: var(--cm-font-weight-regular);
+  line-height: var(--cm-line-height-relaxed);
+}
+.cm-text-body {
+  font-size: var(--cm-font-size-md);
+  font-weight: var(--cm-font-weight-regular);
+  line-height: var(--cm-line-height-normal);
+}
+.cm-text-body-sm {
+  font-size: var(--cm-font-size-sm);
+  font-weight: var(--cm-font-weight-regular);
+  line-height: var(--cm-line-height-normal);
+}
+.cm-text-caption {
+  font-size: var(--cm-font-size-xs);
+  font-weight: var(--cm-font-weight-regular);
+  line-height: var(--cm-line-height-normal);
+}
+.cm-text-label {
+  font-size: var(--cm-font-size-sm);
+  font-weight: var(--cm-font-weight-medium);
+  line-height: var(--cm-line-height-normal);
+}
+.cm-text-button {
+  font-size: var(--cm-font-size-md);
+  font-weight: var(--cm-font-weight-semibold);
+  line-height: 1;
+}
+.cm-text-button-sm {
+  font-size: var(--cm-font-size-sm);
+  font-weight: var(--cm-font-weight-semibold);
+  line-height: 1;
+}
+.cm-text-price {
+  font-size: var(--cm-font-size-lg);
+  font-weight: var(--cm-font-weight-bold);
+  line-height: var(--cm-line-height-tight);
+}
+.cm-text-price-lg {
+  font-size: var(--cm-font-size-2xl);
+  font-weight: var(--cm-font-weight-bold);
+  line-height: var(--cm-line-height-tight);
+}

@@ -1,0 +1,213 @@
+/* 폼 입력 공통 — design-system.md 4장 (필드 구조·상태·체크박스·에러 배너). */
+
+/* 4.1 필드 구조: 라벨 → 필드 → 메시지 */
+.cm-field {
+  display: block;
+}
+
+/* 필드 간 수직 간격 spacing.5 — 폼 컨테이너에서 적용 */
+.cm-form-stack > * + * {
+  margin-top: var(--cm-space-5);
+}
+
+.cm-field__label {
+  display: block;
+  margin-bottom: var(--cm-space-2);
+  font-size: var(--cm-font-size-sm);
+  font-weight: var(--cm-font-weight-medium);
+  line-height: var(--cm-line-height-normal);
+  color: var(--cm-color-text-secondary);
+}
+
+.cm-field__required {
+  color: var(--cm-color-text-error);
+}
+
+/* 메시지 영역 — 에러가 헬프를 "대체", 최소 높이 확보로 레이아웃 점프 방지 */
+.cm-field__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cm-space-1);
+  margin-top: var(--cm-space-1);
+  min-height: calc(var(--cm-font-size-xs) * var(--cm-line-height-normal));
+  font-size: var(--cm-font-size-xs);
+  line-height: var(--cm-line-height-normal);
+  color: var(--cm-color-text-caption);
+}
+
+.cm-field__message--error {
+  color: var(--cm-color-text-error);
+}
+
+/* 4.2 입력 필드 */
+.cm-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cm-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--cm-size-control-md);
+  padding: 0 var(--cm-space-4);
+  background-color: var(--cm-color-bg-surface);
+  border: 1px solid var(--cm-color-border-default);
+  border-radius: var(--cm-radius-sm);
+  font-family: var(--cm-font-family-base);
+  font-size: var(--cm-font-size-md);
+  color: var(--cm-color-text-primary);
+  transition: border-color var(--cm-duration-fast) var(--cm-easing-standard);
+}
+
+.cm-input::placeholder {
+  color: var(--cm-color-text-caption);
+}
+
+.cm-input:hover:not(:disabled):not(:focus) {
+  border-color: var(--cm-color-border-strong);
+}
+
+.cm-input:focus,
+.cm-input:focus-visible {
+  outline: none;
+  border-color: var(--cm-color-border-focus);
+  box-shadow: var(--cm-shadow-focus-ring);
+}
+
+.cm-input--error {
+  border: 1.5px solid var(--cm-color-border-error);
+}
+
+.cm-input:disabled {
+  background-color: var(--cm-color-bg-disabled);
+  color: var(--cm-color-text-disabled);
+  border-color: var(--cm-color-border-disabled);
+}
+
+/* 읽기 전용(주소 필드 등) — disabled와 구분: bg.surfaceAlt + text.body (order-payment 시안 ②) */
+.cm-input[readonly] {
+  background-color: var(--cm-color-bg-surface-alt);
+  color: var(--cm-color-text-body);
+}
+
+/* 우측 내부 액션(비밀번호 토글) — 터치 타깃 44px */
+.cm-input--has-trailing {
+  padding-right: var(--cm-size-control-md);
+}
+
+.cm-input-wrap__trailing {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cm-size-control-md);
+  height: var(--cm-size-control-md);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cm-color-text-secondary);
+  cursor: pointer;
+  border-radius: var(--cm-radius-sm);
+}
+
+/* 4.4 체크박스·라디오 */
+.cm-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cm-space-2);
+  cursor: pointer;
+  font-size: var(--cm-font-size-sm);
+  line-height: var(--cm-line-height-normal);
+  color: var(--cm-color-text-body);
+}
+
+.cm-check__input {
+  /* 실제 input은 시각적으로 숨기고 접근성 유지 */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.cm-check__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--cm-space-5); /* 20px */
+  height: var(--cm-space-5);
+  flex: none;
+  background-color: var(--cm-color-bg-surface);
+  border: 1px solid var(--cm-color-border-strong);
+  border-radius: var(--cm-radius-xs);
+  color: transparent;
+  transition: background-color var(--cm-duration-fast) var(--cm-easing-standard);
+}
+
+.cm-check--radio .cm-check__box {
+  border-radius: var(--cm-radius-full);
+}
+
+.cm-check__input:checked + .cm-check__box {
+  background-color: var(--cm-color-action-secondary);
+  border-color: var(--cm-color-action-secondary);
+  color: var(--cm-color-action-secondary-text);
+}
+
+.cm-check__input:focus-visible + .cm-check__box {
+  box-shadow: var(--cm-shadow-focus-ring);
+}
+
+.cm-check__input:disabled + .cm-check__box {
+  background-color: var(--cm-color-bg-disabled);
+  border-color: var(--cm-color-border-disabled);
+}
+
+.cm-check--disabled {
+  color: var(--cm-color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* 4.3 서버/네트워크 에러 배너 (폼 상단) — role="alert" */
+.cm-form-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cm-space-2);
+  padding: var(--cm-space-4);
+  border-radius: var(--cm-radius-sm);
+  font-size: var(--cm-font-size-sm);
+  line-height: var(--cm-line-height-normal);
+}
+
+.cm-form-banner--error {
+  background-color: var(--cm-color-feedback-error-bg);
+  color: var(--cm-color-feedback-error-text);
+}
+
+.cm-form-banner--warning {
+  background-color: var(--cm-color-feedback-warning-bg);
+  color: var(--cm-color-feedback-warning-text);
+}
+
+.cm-form-banner--info {
+  background-color: var(--cm-color-feedback-info-bg);
+  color: var(--cm-color-feedback-info-text);
+}
+
+.cm-form-banner--success {
+  background-color: var(--cm-color-feedback-success-bg);
+  color: var(--cm-color-feedback-success-text);
+}
+
+.cm-form-banner__body {
+  flex: 1;
+}
+
+.cm-form-banner__action {
+  margin-top: var(--cm-space-2);
+}
