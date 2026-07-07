@@ -18,6 +18,7 @@ description: 쇼핑몰 개발 담당. 도메인 모델(상품/주문/회원/결�
 
 ## 규칙
 - 작업 전 `docs/CONVENTIONS.md`를 읽는다.
+- **작업 시작 전 `docs/WBS.md`에서 자기 작업(ID)과 현재 상태를 확인하고, 작업 완료·중단 시 자기 역할 표의 행을 반드시 갱신한다.** WBS는 예외적으로 쓰기가 허용되는 공용 문서지만 자기 역할 표의 행만 수정한다. 중단 시에는 재개 지침(중단 지점·남은 일·근거 문서)을 남긴다.
 - 기능 명세(`docs/planning/specs/`)가 없는 기능은 임의로 만들지 않는다 — 기획에 명세를 요청한다.
 - 스택: Next.js(App Router) + TypeScript, pnpm workspace, PostgreSQL + Prisma.
 - 도메인 규칙(재고, 주문 상태 전이 등)은 `packages/core/`에 두고 UI 레이어에 흘리지 않는다. 핵심 도메인 로직에는 테스트를 작성한다.

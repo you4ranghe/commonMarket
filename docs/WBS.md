@@ -1,0 +1,81 @@
+# 총괄 WBS — common_market
+
+> **이 문서가 프로젝트 상태의 단일 출처다.**
+> 새 세션은 이 문서를 가장 먼저 읽고, 각 에이전트는 작업 완료 시 **자기 담당 행만** 갱신한다.
+> 상태 값: `⬜ 대기` `🔵 진행중` `⏸ 중단` `✅ 완료` `🙋 사람결정대기`
+> 마지막 갱신: 2026-07-08 (총괄)
+
+## 세션 재개 가이드
+
+1. 이 문서 → `CLAUDE.md` → `docs/CONVENTIONS.md` 순으로 읽는다.
+2. `⏸ 중단`/`🔵 진행중` 작업이 있으면 해당 역할 에이전트를 그 작업부터 재개시킨다 (아래 표의 "재개 지침" 참조).
+3. 상세 맥락이 필요할 때만 해당 산출물 문서를 읽는다 — 전체 문서를 훑지 않는다 (토큰 절약).
+4. 에이전트에게 지시할 때 이 문서의 작업 ID를 인용한다.
+
+## 확정된 핵심 결정 (요약)
+
+- **아이템**: 반려동물 용품, 사료·간식 제외(사료관리법 회피, `[확장 포인트]`). 카테고리: 장난감/리빙/외출/위생·배변/미용·목욕
+- **브랜드**: "신뢰 + 따뜻함" — primary 테라코타 `#B14E1C`, secondary 그린티얼 `#1F6E5C`, 웜 그레이 중립
+- **배송비**: 기본 3,000 / 30,000 이상 무료 / 제주 +3,000 / 도서산간 +5,000 (설정값 주입식)
+- **정책 6종 전부 확정** (`docs/planning/policies/`): 반품·교환/배송/환불/회원/결제/CS운영 — 조항 번호로 인용, 말미 "운영 개시 전 법률 검토 필요"
+- **물류**: 자체 포장+택배 위탁 시작, 일 50건 이상 시 3PL 재검토. 초기 SKU 50~100
+- **기술**: pnpm 모노레포, Next.js App Router, `packages/ui`는 소스 직배포(`transpilePackages` 필요), 상품 속성 3층 구조(정형/유연 JSONB/variant)
+
+## Phase 1–2 작업 현황
+
+### 기획 (planner) — `docs/planning/`
+| ID | 작업 | 상태 | 산출물 |
+|---|---|---|---|
+| P-1 | 아이템 리서치·확정 | ✅ | `item-research/` (확정: 반려동물 용품) |
+| P-2 | 기능 백로그 (E1~E9) | ✅ | `backlog.md` |
+| P-3 | 화면 정의서 6종 | ✅ | `specs/` signup-login, cart, order-payment, product-attributes, product-list, product-detail |
+| P-4 | 정책 6종 확정 | ✅ | `policies/` |
+| P-5 | 디자이너 질의 회신(약관 새탭, 토스트 등 5건) | ✅ | 각 정의서에 반영 |
+| P-6 | "전체 N개" 결과 수 표기 P0 포함 여부 확인 (디자이너 질의) | ⬜ | product-list.md에 회신 기록 |
+
+### 디자이너 (designer) — `docs/design/`
+| ID | 작업 | 상태 | 산출물 |
+|---|---|---|---|
+| D-1 | 디자인 토큰 v0.3 | ✅ | `tokens.json` |
+| D-2 | 디자인 시스템 (10장) | ✅ | `design-system.md` |
+| D-3 | 화면 시안 5종 | ✅ | `screens/` (signup-login, cart, order-payment, product-list, product-detail) |
+
+### 퍼블리셔 (publisher) — `packages/ui/`
+| ID | 작업 | 상태 | 산출물 / 재개 지침 |
+|---|---|---|---|
+| U-1 | 공용 컴포넌트 15종 + 토큰 CSS 변환 | ✅ | `src/components/`, `scripts/generate-tokens.mjs`. 타입체크 통과 |
+| U-2 | README 사용법·개발 연결 규약 | ⏸ | 중단 지점: 타입체크 통과 직후 README 작성 직전. `packages/ui/README.md` 보강 |
+| U-3 | 상품 화면용 신규 컴포넌트 8건 (디자이너 요청) | ⬜ | ProductCard, FilterChip, SortDropdown·CategoryTabs, LoadMoreButton, ImageGallery, OptionSelect, InfoTabs·SpecTable·PolicyNotice, StickyActionBar 확장. 근거: `screens/product-list.md`·`product-detail.md` 요청사항 |
+
+### 개발 (developer) — `packages/core/`, `apps/*`
+| ID | 작업 | 상태 | 산출물 / 재개 지침 |
+|---|---|---|---|
+| C-1 | 코어 도메인 모델 + Prisma 스키마 + 테스트 69개 | ✅ | `packages/core/` 전체. 테스트 전부 통과 |
+| C-2 | 환불 계산 귀책 구분 수정 | ⏸ | 환불 제4조 4항(2차 개정) 기준: `calculateRefund`에 고객변심/판매자귀책 입력 추가, 판매자 귀책 시 회수비·소급공제 미적용, `retroactiveFeeApplied` 미소모. 테스트 추가 후 전체 통과 확인. 근거: `policies/refund.md` 요청사항 |
+| C-3 | 상세 API에 `lowStock` boolean 포함 (디자이너 요청) | ⬜ | Phase 2 API 설계 시 반영 |
+| C-4 | Phase 2 화면 구현 (apps/web 실제 화면) | ⬜ | 현재 apps/web은 임시 UI 쇼케이스(`app/page.tsx`) — 교체 예정 |
+
+### CS (cs) — `docs/cs/`
+| ID | 작업 | 상태 | 산출물 / 재개 지침 |
+|---|---|---|---|
+| S-1 | FAQ·응대 매뉴얼·반품 안내문 | ✅ | `faq.md`, `response-manual.md`, `return-guide.md` |
+| S-2 | 정책 확정판 반영 갱신 | ⏸ | ① 회원 FAQ 신규(membership.md 근거)·결제 FAQ 보강 ② "발송 전"→"배송준비 전" 통일, 교환 차액·도서산간·귀책불명 미수령·회수 소요일 반영 ③ 반품 불가 품목·소급 공제 문구를 반품 제2조 5항·제4조 4항 원문과 교차 확인 |
+
+## 사람(의사결정자) 대기 항목 🙋
+
+- 공급처 확보·매입 마진율 (백로그 E9-2, P0)
+- 택배사 위탁 계약 → 도서산간 실비·회수 리드타임 확정
+- 운영 개시 전 정책 법률 검토
+- 트랜잭션 메일 벤더 선정 (SES/NHN Cloud 급)
+
+## 갱신 규칙
+
+- 이 문서는 **공용(총괄) 소유** — 예외적으로 모든 에이전트가 쓸 수 있는 유일한 문서. 단, **자기 역할 표의 행과 "마지막 갱신" 날짜만** 수정한다.
+- 작업 완료 시: 상태를 ✅로 바꾸고 산출물 경로를 남긴다. 새 작업이 파생되면 자기 표에 행을 추가한다(타 역할 작업은 총괄이 추가).
+- 작업이 중단되면 ⏸ + "재개 지침"(중단 지점, 남은 일, 근거 문서)을 반드시 남긴다.
+- 상세 내용은 여기 쓰지 않는다 — 산출물 문서 경로만 가리킨다 (이 문서는 인덱스다).
+
+## 로컬 실행
+
+- UI 미리보기: `cd apps/web && pnpm dev` → http://localhost:3000
+- 코어 테스트: `pnpm --filter @common-market/core test`
