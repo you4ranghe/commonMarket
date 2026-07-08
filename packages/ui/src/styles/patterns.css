@@ -85,8 +85,8 @@
   padding-bottom: calc(var(--cm-space-3) + env(safe-area-inset-bottom, 0px));
   background-color: var(--cm-color-bg-surface);
   border-top: 1px solid var(--cm-color-border-default);
-  /* shadow.lg의 상단 방향 반전 — cart 시안 명시. 토큰(shadow.lgUp) 추가 요청함(README) */
-  box-shadow: 0 -8px 24px rgba(28, 25, 23, 0.12);
+  /* 상단 방향 그림자 — shadow.lgUp 토큰 (tokens v0.3.1, 하단 고정 요소 전용) */
+  box-shadow: var(--cm-shadow-lg-up);
   z-index: var(--cm-z-sticky);
 }
 

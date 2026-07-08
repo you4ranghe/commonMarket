@@ -1,11 +1,11 @@
 # 디자인 시스템 — common_market
 
 상태: 초안
-작성일: 2026-07-07 (2026-07-08 개정: 상품 목록·상세 정의서 반영 — 품절 임박 라벨, 10장 탐색·필터 요소 추가)
+작성일: 2026-07-07 (2026-07-08 개정: 상품 목록·상세 정의서 반영 — 품절 임박 라벨, 10장 탐색·필터 요소 추가 / 2026-07-08 v0.3.1 보완: Danger hover 토큰·스피너 회전 규격·스테퍼 ±버튼 최소 타깃 예외 규칙 4.5.1 추가)
 작성: designer
 근거: `docs/planning/item-research/item-candidates.md` 7장 (브랜드 방향: 반려동물 용품, "신뢰 + 따뜻함"),
 화면 정의서 5종(`docs/planning/specs/signup-login.md`, `cart.md`, `order-payment.md`, `product-list.md`, `product-detail.md`), `specs/product-attributes.md`
-토큰: `docs/design/tokens.json` v0.3.0 — 이 문서의 모든 값은 토큰을 참조한다.
+토큰: `docs/design/tokens.json` v0.3.1 — 이 문서의 모든 값은 토큰을 참조한다.
 
 ## 1. 브랜드 톤 해석
 
@@ -31,7 +31,7 @@
    - 비활성 상태 텍스트(`text.disabled`)는 WCAG 대비 예외 대상이나, 비활성 사유를 색에만 의존하지 않는다(버튼 라벨 유지, 커서 변경 등).
    - 상태 전달은 색 + 텍스트/아이콘 병행 (색약 대응). 예: 에러는 빨간 테두리 + 메시지, 품절은 흐림 + "품절" 라벨.
    - 포커스 표시는 `shadow.focusRing` + `border.focus` — 키보드 포커스를 절대 제거하지 않는다.
-   - 터치 타깃 최소 44×44px (`size.control.md`).
+   - 터치 타깃: **단독·주요 컨트롤은 최소 44×44px**(`size.control.md`) — 이것이 본 시스템의 기본 원칙이다. **예외 — 밀집(inline·그룹) 컨트롤**: 한 행에 여러 조작 요소가 밀집하는 경우(수량 스테퍼의 −/+ 등)에 한해 WCAG 2.5.8(Target Size Minimum, AA)의 하한인 **24×24px 이상**을 지키는 선에서 44px 미만을 허용한다. 이때 (a) 인접 타깃 사이 간격을 확보하고 (b) 같은 조작을 더 큰 대안 경로로도 제공한다. 구체 규격과 근거는 4.5장. (44px는 WCAG 2.5.5 AAA 수준의 자체 상향 기준이며, 밀집 컨트롤에까지 강제하지 않는다.)
 
 ## 3. 버튼
 
@@ -50,7 +50,7 @@
 | 상태 | 규칙 |
 |---|---|
 | default | 위계별 기본값. `radius.md`, 높이 `size.control.md`(주요 CTA는 `lg`), 좌우 패딩 `spacing.5` |
-| hover | Primary: `action.primaryHover`. Secondary/Tertiary: 배경 `bg.brandSubtle`/`bg.surfaceAlt`. 전환 `motion.duration.fast` |
+| hover | Primary: `action.primaryHover`. Secondary/Tertiary: 배경 `bg.brandSubtle`/`bg.surfaceAlt`. Danger: `action.dangerHover`(error.700, 흰 텍스트 대비 9.11:1 — 부록 A). 전환 `motion.duration.fast` |
 | active | Primary: `action.primaryActive` |
 | focus-visible | `shadow.focusRing` 추가 |
 | disabled | 배경 `action.disabledBg`, 텍스트 `action.disabledText`, 그림자·hover 제거, `cursor: not-allowed`. 예: 가입 필수값 미충족, 장바구니 선택 0개 |
@@ -101,9 +101,19 @@
 └────┴──────┴────┘
 ```
 
-- −/+ 버튼: 32px 폭, `text.secondary`, hover 시 `bg.surfaceAlt`. 최소(1)/최대(99 또는 재고)에서 해당 버튼 disabled.
+- −/+ 버튼: 32px 폭 × 36px 높이(`size.control.sm`), `text.secondary`, hover 시 `bg.surfaceAlt`. 최소(1)/최대(99 또는 재고)에서 해당 버튼 disabled.
 - 가운데: 직접 입력 가능(숫자만), 폭 40px, 중앙 정렬. blur 시 범위 보정(재고 초과 → 재고 수량으로 보정 + 토스트).
-- 변경 처리 중: 스테퍼 전체 disabled + 값 자리에 인라인 스피너(행 단위 로딩 — cart.md 4장).
+- 변경 처리 중: 스테퍼 전체 disabled + 값 자리에 인라인 스피너(행 단위 로딩 — cart.md 4장). 스피너 회전은 `motion.spinner`(8.3장).
+
+#### 4.5.1 ±버튼 32×36px vs 44px 원칙 — 결정과 근거 (퍼블리셔 U-2 상충 확인 요청 답)
+
+**결정: 스테퍼 −/+ 버튼은 32×36px을 유지한다.** 2장의 44px는 *단독·주요* 컨트롤 기준이고, 스테퍼는 한 행에 −/값/+가 붙는 **밀집 컨트롤**이므로 2장에 명시한 예외를 적용한다. 근거:
+
+1. **접근성 하한 충족**: 32×36px은 WCAG 2.5.8(Target Size Minimum, AA)의 24×24px 하한을 넘는다. 44px는 2.5.5(AAA)에 해당하는 자체 상향 기준으로, 밀집 컨트롤에까지 강제하면 스테퍼가 장바구니 행에서 과대해지고(높이 44px) 값 입력칸·삭제 버튼과의 균형이 깨진다.
+2. **대체 경로 확보(예외 조건 b)**: 수량은 −/+ 외에 **가운데 입력칸 직접 타이핑**(폭 40px)으로도 조정 가능하므로, 정밀 조작이 어려운 사용자에게 더 큰 대안 타깃이 항상 존재한다.
+3. **간격 확보(예외 조건 a)**: 스테퍼는 인접한 다른 조작 요소(행 체크박스·삭제 버튼)와 `spacing.3` 이상 떨어뜨려, 밀집 타깃의 오조작 위험을 완화한다. 스테퍼 컨테이너 자체 높이(36px)와 −/+/값의 명확한 3분할 경계로 오탭을 줄인다.
+
+**퍼블리셔 반영**: 32×36px 규격을 확정으로 사용한다(임시 아님). README 접근성 메모의 "예외" 서술을 이 결정(4.5.1)에 링크하면 된다 — 별도 토큰 변경은 없다.
 
 ## 5. 상품 카드
 
@@ -167,6 +177,7 @@
 ### 8.3 스켈레톤 / 로딩
 - 스켈레톤: `bg.skeleton` 블록 + 1.2s 펄스. 목록형(장바구니·주문서)은 실제 레이아웃과 동일 골격 3행.
 - 페이지 로딩 스피너 사용 금지 — 스켈레톤 우선. 부분 로딩(스테퍼 등)만 인라인 스피너.
+- **스피너 회전**: `motion.spinner` — 700ms `linear` 무한 반복(`iterationCount: infinite`). `prefers-reduced-motion` 시 정지가 아니라 `reducedDuration`(1400ms)로 감속해 "진행 중"임은 계속 전달한다. 버튼 loading(3.2장)·스테퍼 값 자리(4.5장)·결제 오버레이(8.4장)의 스피너가 공통으로 이 토큰을 쓴다.
 
 ### 8.4 결제 진행 오버레이 (order-payment.md 8장 요청)
 - `zIndex.paymentOverlay`, 배경 `bg.overlay`(불투명 55%), 전체 화면 차단 — 클릭·ESC·뒤로가기 모두 무시(중복 결제 방지).
@@ -228,11 +239,17 @@
 | `feedback.successText` / `feedback.successBg` | 8.31:1 | AA |
 | `feedback.infoText` / `feedback.infoBg` | 7.18:1 | AA |
 | 흰 텍스트 / `action.danger`(#B3261E) | 6.54:1 | AA |
+| 흰 텍스트 / `action.dangerHover`(#8C1D18) | 9.11:1 | AAA |
 | `text.disabled` / 흰 배경 | 2.53:1 | 예외(비활성) |
 
 ## 요청사항
 
-- **퍼블리셔**:
+- **퍼블리셔 (U-2 보완요청 4건 처리 완료 — tokens v0.3.1)**:
+  - **tokens.css 재생성 필요**(`pnpm --filter @common-market/ui tokens`). v0.3.1 추가분: `action.dangerHover`, `shadow.lgUp`, `motion.spinner`(duration/reducedDuration/timing/iterationCount).
+  - Danger 버튼 hover의 임시 원시 스케일(`status.error.700` 직접 사용)을 시맨틱 `action.dangerHover`로 교체.
+  - 스피너 임시 1s 값을 `motion.spinner`(700ms linear infinite, reduced-motion 1400ms)로 교체 — 버튼 loading·스테퍼·결제 오버레이 공통.
+  - StickyActionBar에 컴포넌트 직접 기술한 상방향 그림자를 `shadow.lgUp` 토큰으로 교체.
+  - 스테퍼 ±버튼 32×36px은 **확정 규격**(임시 아님) — 근거는 4.5.1. README 접근성 메모의 "예외" 서술을 4.5.1에 연결.
   - `tokens.json`의 시맨틱 토큰을 CSS 변수(또는 Tailwind 테마)로 매핑해 `packages/ui`에 반영 요청. 원시 hex 하드코딩 금지, 시맨틱 이름 유지.
   - Pretendard Variable 웹폰트 셀프호스팅 + 숫자 `font-variant-numeric: tabular-nums` 적용 요청 (가격 표기).
   - 폼 필드·버튼·뱃지·스테퍼·토스트·모달·스켈레톤을 본 문서 3~8장 규칙대로 `packages/ui` 공용 컴포넌트로 우선 제작 요청 (화면 3종이 공통 사용).

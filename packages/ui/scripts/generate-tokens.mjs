@@ -112,6 +112,7 @@ lines.push("");
 lines.push("  /* --- motion --- */");
 emitGroup(tokens.motion.duration, "--cm-duration", lines);
 emitGroup(tokens.motion.easing, "--cm-easing", lines);
+emitGroup(tokens.motion.spinner, "--cm-spinner", lines);
 
 lines.push("");
 lines.push("  /* --- z-index --- */");

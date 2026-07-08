@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@common-market/core": "workspace:*",
     "@common-market/ui": "workspace:*",
     "next": "^15.3.0",
     "react": "^19.0.0",

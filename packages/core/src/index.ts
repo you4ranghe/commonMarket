@@ -13,6 +13,10 @@ export * from "./member/policy";
 export * from "./catalog/category";
 export * from "./catalog/attribute";
 export * from "./catalog/product";
+// 조회 포트 + in-memory 구현 + 목 데이터 (specs/product-list.md·product-detail.md, Phase 2)
+export * from "./catalog/repository";
+export * from "./catalog/in-memory-repository";
+export * from "./catalog/mock-data";
 
 // 장바구니 (specs/cart.md)
 export * from "./cart/cart";

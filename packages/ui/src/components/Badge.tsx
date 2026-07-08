@@ -14,6 +14,7 @@ export type BadgeVariant =
   | "priceChanged"
   | "freeShipping"
   | "returnRestricted"
+  | "lowStock"
   | "neutral";
 
 const DEFAULT_LABEL: Record<BadgeVariant, string> = {
@@ -25,6 +26,7 @@ const DEFAULT_LABEL: Record<BadgeVariant, string> = {
   priceChanged: "가격 변경",
   freeShipping: "무료배송",
   returnRestricted: "반품 제한",
+  lowStock: "품절 임박",
   neutral: "",
 };
 
@@ -45,6 +47,7 @@ const CLASS: Record<BadgeVariant, string> = {
   priceChanged: "cm-badge--price-changed",
   freeShipping: "cm-badge--free-shipping",
   returnRestricted: "cm-badge--return-restricted",
+  lowStock: "cm-badge--low-stock",
   neutral: "cm-badge--neutral",
 };
 

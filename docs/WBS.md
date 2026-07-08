@@ -3,7 +3,7 @@
 > **이 문서가 프로젝트 상태의 단일 출처다.**
 > 새 세션은 이 문서를 가장 먼저 읽고, 각 에이전트는 작업 완료 시 **자기 담당 행만** 갱신한다.
 > 상태 값: `⬜ 대기` `🔵 진행중` `⏸ 중단` `✅ 완료` `🙋 사람결정대기`
-> 마지막 갱신: 2026-07-08 (cs: S-2 완료)
+> 마지막 갱신: 2026-07-08 (총괄: U-3 중단·스냅샷 커밋)
 
 ## 세션 재개 가이드
 
@@ -31,7 +31,7 @@
 | P-3 | 화면 정의서 6종 | ✅ | `specs/` signup-login, cart, order-payment, product-attributes, product-list, product-detail |
 | P-4 | 정책 6종 확정 | ✅ | `policies/` |
 | P-5 | 디자이너 질의 회신(약관 새탭, 토스트 등 5건) | ✅ | 각 정의서에 반영 |
-| P-6 | "전체 N개" 결과 수 표기 P0 포함 여부 확인 (디자이너 질의) | ⬜ | product-list.md에 회신 기록 |
+| P-6 | "전체 N개" 결과 수 표기 P0 포함 여부 확인 (디자이너 질의) | ✅ | `specs/product-list.md` 9장 회신 — P1 유보(검색·필터와 동반), 근거 4건 |
 
 ### 디자이너 (designer) — `docs/design/`
 | ID | 작업 | 상태 | 산출물 |
@@ -39,21 +39,23 @@
 | D-1 | 디자인 토큰 v0.3 | ✅ | `tokens.json` |
 | D-2 | 디자인 시스템 (10장) | ✅ | `design-system.md` |
 | D-3 | 화면 시안 5종 | ✅ | `screens/` (signup-login, cart, order-payment, product-list, product-detail) |
+| D-4 | 토큰 보완 4건 (퍼블리셔 U-2 요청) | ✅ | `tokens.json` v0.3.1: `action.dangerHover`(error.700, 대비 9.11:1)·`shadow.lgUp`(상방향 그림자)·`motion.spinner`(700ms linear infinite, reduced 1400ms) 추가. 스테퍼 ±버튼 32×36px 확정(밀집 컨트롤 예외, WCAG 2.5.8 하한 충족) — `design-system.md` 2·3.2·4.5.1·8.3·부록A. 퍼블리셔 tokens.css 재생성 요청 기록 |
 
 ### 퍼블리셔 (publisher) — `packages/ui/`
 | ID | 작업 | 상태 | 산출물 / 재개 지침 |
 |---|---|---|---|
 | U-1 | 공용 컴포넌트 15종 + 토큰 CSS 변환 | ✅ | `src/components/`, `scripts/generate-tokens.mjs`. 타입체크 통과 |
 | U-2 | README 사용법·개발 연결 규약 | ✅ | `packages/ui/README.md` (컴포넌트별 데이터/핸들러 연결 지점, 토큰 매핑, 접근성, 디자이너·개발 요청사항). tokens.css v0.3.0 재생성 |
-| U-3 | 상품 화면용 신규 컴포넌트 8건 (디자이너 요청) | ⬜ | ProductCard, FilterChip, SortDropdown·CategoryTabs, LoadMoreButton, ImageGallery, OptionSelect, InfoTabs·SpecTable·PolicyNotice, StickyActionBar 확장. 근거: `screens/product-list.md`·`product-detail.md` 요청사항 |
+| U-3 | 상품 화면용 신규 컴포넌트 8건 (디자이너 요청) | ⏸ | **중단 지점: product.css(신규 컴포넌트 스타일) 작성 직전.** 완료됨: tsx 11개 파일 생성(ProductCard, FilterChip, CategoryTabs, SortDropdown, LoadMoreButton, ImageGallery, OptionSelect, OptionSummary, InfoTabs, SpecTable, PolicyNotice), D-4 토큰 반영(tokens.css 재생성, Badge·icons·button/badge/patterns.css 수정). **미완: ① 신규 컴포넌트 CSS(product.css 등) ② `packages/ui/src/index.ts`에 export 추가 ③ README 연결 규약 ④ `tsc --noEmit` 통과 검증.** 근거: `screens/product-list.md`·`product-detail.md` 요청사항, core 조회 타입(ProductListCard/ProductDetailView/ProductDetailVariant) 그대로 수용 |
 
 ### 개발 (developer) — `packages/core/`, `apps/*`
 | ID | 작업 | 상태 | 산출물 / 재개 지침 |
 |---|---|---|---|
 | C-1 | 코어 도메인 모델 + Prisma 스키마 + 테스트 69개 | ✅ | `packages/core/` 전체. 테스트 전부 통과 |
 | C-2 | 환불 계산 귀책 구분 수정 | ✅ | `packages/core/src/refund/calculate.ts`(faultParty 입력·deriveFaultParty 추가), `calculate.test.ts`(귀책 케이스 5건 추가). 테스트 74개 전체 통과. 환불 제4조 4항 반영 |
-| C-3 | 상세 API에 `lowStock` boolean 포함 (디자이너 요청) | ⬜ | Phase 2 API 설계 시 반영 |
-| C-4 | Phase 2 화면 구현 (apps/web 실제 화면) | ⬜ | 현재 apps/web은 임시 UI 쇼케이스(`app/page.tsx`) — 교체 예정 |
+| C-3 | 상세 API에 `lowStock` boolean 포함 (디자이너 요청) | ✅ | `packages/core/src/catalog/repository.ts` — `LOW_STOCK_THRESHOLD=10`, variant·상품 단위 lowStock 플래그(`ProductDetailVariant.lowStock`·`ProductDetailView.lowStock`). C-5 리포지토리에 반영 |
+| C-4 | Phase 2 상품 화면 조립 (목록·상세·장바구니) | ⬜ | U-3 컴포넌트 확정 후 착수. 목 데이터로 실제 동작. 근거: `specs/product-list.md`·`product-detail.md`·`cart.md` |
+| C-5 | apps/web Phase 2 기반 셋업 | ✅ | 목 데이터 16 SKU(`packages/core/src/catalog/mock-data.ts`)·조회 포트+in-memory 구현(`repository.ts`·`in-memory-repository.ts`, 테스트 30개)·라우팅(`apps/web/app/products`·`products/[id]`·`cart`·`login`, `/`→`/products`, 쇼케이스→`/showcase`)·리포지토리 연결(`apps/web/lib/`). next build 통과. U-3 의존 마크업은 TODO(C-4) 플레이스홀더로 남김. 상세: `apps/web/README.md` |
 
 ### CS (cs) — `docs/cs/`
 | ID | 작업 | 상태 | 산출물 / 재개 지침 |

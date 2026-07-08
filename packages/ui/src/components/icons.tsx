@@ -99,6 +99,21 @@ export function EyeIcon(props: IconProps) {
   );
 }
 
+/** 아래 화살표(▾) — 드롭다운(정렬·옵션 선택) 트리거 */
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        d="M4 6l4 4 4-4"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** 눈 가림(숨기기) — 비밀번호 숨김 토글 */
 export function EyeOffIcon(props: IconProps) {
   return (

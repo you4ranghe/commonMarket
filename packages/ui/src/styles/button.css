@@ -68,14 +68,13 @@
   background-color: var(--cm-color-bg-surface-alt);
 }
 
-/* Danger — 파괴적 확정 (hover는 status.error.700 원시 스케일 사용
- * — 시맨틱 dangerHover 토큰 부재, 디자이너에게 추가 요청함. README 참조) */
+/* Danger — 파괴적 확정 (hover는 시맨틱 action.dangerHover 토큰 사용, tokens v0.3.1) */
 .cm-btn--danger {
   background-color: var(--cm-color-action-danger);
   color: var(--cm-color-action-danger-text);
 }
 .cm-btn--danger:hover:not(:disabled) {
-  background-color: var(--cm-color-status-error-700);
+  background-color: var(--cm-color-action-danger-hover);
 }
 
 /* disabled — 모든 위계 공통 */

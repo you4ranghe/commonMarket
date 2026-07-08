@@ -10,6 +10,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@common-market/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@common-market/ui':
         specifier: workspace:*
         version: link:../../packages/ui

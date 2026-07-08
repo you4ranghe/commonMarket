@@ -71,7 +71,7 @@ body {
 }
 
 /* 인라인 스피너 — 버튼 loading(3.2장)·스테퍼 행 로딩(4.5장)·결제 오버레이(8.4장) 공용.
- * 회전 주기는 모션 토큰에 없어 1s 사용 — 디자이너 확인 요청 (README 요청사항). */
+ * 회전 주기는 motion.spinner 토큰(700ms linear infinite, tokens v0.3.1). */
 .cm-spinner {
   display: inline-block;
   width: 1.125rem; /* 18px = fontSize.lg 상당 (3.2장 스피너 18px) */
@@ -79,7 +79,8 @@ body {
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: var(--cm-radius-full);
-  animation: cm-spin 1s linear infinite;
+  animation: cm-spin var(--cm-spinner-duration) var(--cm-spinner-timing)
+    var(--cm-spinner-iteration-count);
 }
 
 .cm-spinner--lg {
@@ -98,6 +99,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .cm-spinner {
-    animation-duration: 2s;
+    animation-duration: var(--cm-spinner-reduced-duration);
   }
 }

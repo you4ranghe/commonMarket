@@ -51,6 +51,11 @@
   background-color: var(--cm-color-badge-return-restricted-bg);
   color: var(--cm-color-badge-return-restricted-text);
 }
+/* 품절 임박 — 재고 10개 미만 (product-detail 시안, 정확 수량 미표기) */
+.cm-badge--low-stock {
+  background-color: var(--cm-color-badge-low-stock-bg);
+  color: var(--cm-color-badge-low-stock-text);
+}
 
 /* 기본 배송지 등 중립 뱃지 (order-payment 시안 ②) — all과 동일 슬롯 */
 .cm-badge--neutral {

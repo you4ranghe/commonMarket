@@ -19,6 +19,12 @@ export interface ProductVariant {
   options: Record<string, string>;
   /** variant 판매가 (원) */
   price: number;
+  /**
+   * variant 정가 (원) — 할인 표기용. 생략(또는 price 이하)이면 할인 없음.
+   * variant별로 할인율이 다를 수 있어 상품 정가(Product.listPrice)와 별개로 둔다
+   * (specs/product-detail.md 6장 variants[].정가).
+   */
+  listPrice?: number;
   stock: number;
   isActive: boolean;
 }

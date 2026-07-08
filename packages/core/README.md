@@ -14,6 +14,7 @@ prisma/schema.prisma      DB 스키마 초안 (검증 완료, 마이그레이션
 src/
   member/                 회원 — 상태, 비밀번호·이메일 정책, 로그인 잠금, 토큰 TTL
   catalog/                카테고리 트리 / 유연 속성 정의·검증 / 상품·variant 규칙
+                          + 조회 포트(repository) · in-memory 구현 · 목 데이터(Phase 2)
   cart/                   수량 보정, 비회원 병합, 보존 기간
   order/                  주문 상태 머신, 주문번호, 스냅샷 타입, 금액 검증
   payment/                PG 추상화 포트 (토스페이먼츠/포트원 어댑터 전제 — 인터페이스만)
@@ -77,7 +78,22 @@ src/
   주문당 1회(`retroactiveFeeApplied` 플래그).
 - 환불금은 0원 하한 — 공제 방식이므로 고객에게 별도 입금을 요구하지 않는다(제4조 2항).
 
-### 5. 기타
+### 5. 상품 조회 포트 + 목 데이터 (Phase 2 — C-5)
+
+- `catalog/repository.ts`: 조회 포트 `ProductRepository`(list/getDetail/listCategories) +
+  쿼리·결과 타입 + 순수 매핑 헬퍼(`toListCard`/`toDetailView`). 도메인 규칙(대표 variant
+  최저가·`priceRange` 물결 표기·품절·`lowStock`)을 한 곳에 고정한다. **쓰기(등록·수정)는
+  admin 별도 포트로 분리** — 여기는 읽기 전용.
+- `lowStock`: 재고 10개 미만(0 초과) 플래그(`LOW_STOCK_THRESHOLD=10`). variant 단위 +
+  상품 단위(대표 variant 기준) 모두 제공 — 디자이너 요청(C-3) 해소, product-detail.md 5장 3항.
+- `in-memory-repository.ts`: 포트의 목 구현. 노출 규칙(판매중지 제외·상세 404), 커서
+  페이지네이션(결정적 정렬·동점 id로 "더보기" 중복 방지), 카테고리 code 해석(대분류→하위 소분류).
+  Phase 3에서 동일 인터페이스의 Prisma 어댑터로 교체(apps는 포트 타입에만 의존).
+- `mock-data.ts`: 반려동물 용품 16개 SKU(5개 대분류 전체·강아지/고양이/공용·옵션 사이즈/색상/수량·
+  품절/lowStock/priceRange/할인/반품제한 케이스 포함). Prisma 시드로 그대로 이관 가능한 구조.
+- `ProductVariant.listPrice?`(정가) 추가: variant별 할인율 상이 지원(product-detail.md 6장).
+
+### 6. 기타
 
 - 비회원 장바구니는 서버 테이블 없이 클라이언트 로컬 저장, 로그인 시 `mergeCarts()`로
   병합(동일 variant 수량 합산, 99 초과 절사, 회원 항목 우선 보존).

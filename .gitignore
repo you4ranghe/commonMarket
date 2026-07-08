@@ -10,3 +10,5 @@ coverage/
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+apps/web/tsconfig.tsbuildinfo
+*.tsbuildinfo
