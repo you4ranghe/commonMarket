@@ -177,3 +177,80 @@ describe("경계·검증", () => {
     expect(full.deductionTotal).toBe(6_000);
   });
 });
+
+describe("판매자 귀책 부분 반품 (refund.md 환불 제4조 4항 — 2026-07-08 신설)", () => {
+  const freeShippingBigOrder: RefundOrderSnapshot = {
+    itemsSubtotal: 40_000,
+    shippingFeePaid: 0,
+    isFreeShippingApplied: true,
+    region: "STANDARD",
+  };
+
+  it("판매자 귀책 부분 반품: 회수비 미공제, 상품 금액 전액 환불", () => {
+    const r = calculateRefund({
+      reason: "SELLER_FAULT",
+      order: paidShippingOrder, // 합계 20,000, 유상배송 3,000
+      refundItemsTotal: 8_000, // 부분 (잔여 12,000)
+    });
+    expect(r.faultParty).toBe("SELLER");
+    expect(r.deductions).toHaveLength(0);
+    expect(r.deductionTotal).toBe(0);
+    expect(r.shippingRefund).toBe(0); // 부분이므로 최초 배송비 미환급 (제4조 4항)
+    expect(r.totalRefund).toBe(8_000);
+  });
+
+  it("판매자 귀책 부분 반품으로 잔여가 무료배송 기준 미만이 되어도 소급 공제 미적용", () => {
+    const r = calculateRefund({
+      reason: "SELLER_FAULT",
+      order: freeShippingBigOrder,
+      refundItemsTotal: 15_000, // 잔여 25,000 < 30,000
+    });
+    expect(r.deductionTotal).toBe(0);
+    expect(r.retroactiveFeeApplied).toBe(false); // 플래그 미소모
+    expect(r.totalRefund).toBe(15_000);
+  });
+
+  it("판매자 귀책 반품 후 고객 변심 부분 반품이 발생하면 소급 공제가 그때 정상 적용된다", () => {
+    // 1차: 판매자 귀책 부분 반품 — 소급 공제 미적용, 플래그 미소모
+    const first = calculateRefund({
+      reason: "SELLER_FAULT",
+      order: freeShippingBigOrder,
+      refundItemsTotal: 5_000, // 잔여 35,000 (아직 기준 이상)
+    });
+    expect(first.retroactiveFeeApplied).toBe(false);
+
+    // 2차: 고객 변심 부분 반품 — 1차에서 플래그를 소모하지 않았으므로 여기서 정상 적용
+    const second = calculateRefund({
+      reason: "CHANGE_OF_MIND",
+      order: freeShippingBigOrder,
+      refundItemsTotal: 12_000, // 잔여 40,000-5,000-12,000 = 23,000 < 30,000
+      previouslyRefundedItemsTotal: 5_000,
+      retroactiveFeeAlreadyApplied: first.retroactiveFeeApplied, // false → 소급 공제 발동
+    });
+    expect(second.retroactiveFeeApplied).toBe(true);
+    expect(second.deductionTotal).toBe(6_000); // 회수 3,000 + 소급 3,000
+    expect(second.totalRefund).toBe(6_000); // 12,000 - 6,000
+  });
+
+  it("faultParty 명시로 CHANGE_OF_MIND 사유를 판매자 귀책으로 재분류하면 공제가 면제된다", () => {
+    const r = calculateRefund({
+      reason: "CHANGE_OF_MIND",
+      faultParty: "SELLER", // 검수 결과 파손 확인 → 재분류
+      order: paidShippingOrder,
+      refundItemsTotal: 8_000,
+    });
+    expect(r.faultParty).toBe("SELLER");
+    expect(r.deductionTotal).toBe(0);
+  });
+
+  it("판매자 귀책 전체 반품은 제4조 1항에 따라 배송비 전액 환급 (부분과 구분)", () => {
+    const r = calculateRefund({
+      reason: "SELLER_FAULT",
+      order: paidShippingOrder,
+      refundItemsTotal: 20_000, // 전체
+    });
+    expect(r.isFullOrderRefund).toBe(true);
+    expect(r.shippingRefund).toBe(3_000);
+    expect(r.totalRefund).toBe(23_000);
+  });
+});

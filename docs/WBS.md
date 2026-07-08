@@ -3,7 +3,7 @@
 > **이 문서가 프로젝트 상태의 단일 출처다.**
 > 새 세션은 이 문서를 가장 먼저 읽고, 각 에이전트는 작업 완료 시 **자기 담당 행만** 갱신한다.
 > 상태 값: `⬜ 대기` `🔵 진행중` `⏸ 중단` `✅ 완료` `🙋 사람결정대기`
-> 마지막 갱신: 2026-07-08 (총괄)
+> 마지막 갱신: 2026-07-08 (cs: S-2 완료)
 
 ## 세션 재개 가이드
 
@@ -44,14 +44,14 @@
 | ID | 작업 | 상태 | 산출물 / 재개 지침 |
 |---|---|---|---|
 | U-1 | 공용 컴포넌트 15종 + 토큰 CSS 변환 | ✅ | `src/components/`, `scripts/generate-tokens.mjs`. 타입체크 통과 |
-| U-2 | README 사용법·개발 연결 규약 | ⏸ | 중단 지점: 타입체크 통과 직후 README 작성 직전. `packages/ui/README.md` 보강 |
+| U-2 | README 사용법·개발 연결 규약 | ✅ | `packages/ui/README.md` (컴포넌트별 데이터/핸들러 연결 지점, 토큰 매핑, 접근성, 디자이너·개발 요청사항). tokens.css v0.3.0 재생성 |
 | U-3 | 상품 화면용 신규 컴포넌트 8건 (디자이너 요청) | ⬜ | ProductCard, FilterChip, SortDropdown·CategoryTabs, LoadMoreButton, ImageGallery, OptionSelect, InfoTabs·SpecTable·PolicyNotice, StickyActionBar 확장. 근거: `screens/product-list.md`·`product-detail.md` 요청사항 |
 
 ### 개발 (developer) — `packages/core/`, `apps/*`
 | ID | 작업 | 상태 | 산출물 / 재개 지침 |
 |---|---|---|---|
 | C-1 | 코어 도메인 모델 + Prisma 스키마 + 테스트 69개 | ✅ | `packages/core/` 전체. 테스트 전부 통과 |
-| C-2 | 환불 계산 귀책 구분 수정 | ⏸ | 환불 제4조 4항(2차 개정) 기준: `calculateRefund`에 고객변심/판매자귀책 입력 추가, 판매자 귀책 시 회수비·소급공제 미적용, `retroactiveFeeApplied` 미소모. 테스트 추가 후 전체 통과 확인. 근거: `policies/refund.md` 요청사항 |
+| C-2 | 환불 계산 귀책 구분 수정 | ✅ | `packages/core/src/refund/calculate.ts`(faultParty 입력·deriveFaultParty 추가), `calculate.test.ts`(귀책 케이스 5건 추가). 테스트 74개 전체 통과. 환불 제4조 4항 반영 |
 | C-3 | 상세 API에 `lowStock` boolean 포함 (디자이너 요청) | ⬜ | Phase 2 API 설계 시 반영 |
 | C-4 | Phase 2 화면 구현 (apps/web 실제 화면) | ⬜ | 현재 apps/web은 임시 UI 쇼케이스(`app/page.tsx`) — 교체 예정 |
 
@@ -59,7 +59,7 @@
 | ID | 작업 | 상태 | 산출물 / 재개 지침 |
 |---|---|---|---|
 | S-1 | FAQ·응대 매뉴얼·반품 안내문 | ✅ | `faq.md`, `response-manual.md`, `return-guide.md` |
-| S-2 | 정책 확정판 반영 갱신 | ⏸ | ① 회원 FAQ 신규(membership.md 근거)·결제 FAQ 보강 ② "발송 전"→"배송준비 전" 통일, 교환 차액·도서산간·귀책불명 미수령·회수 소요일 반영 ③ 반품 불가 품목·소급 공제 문구를 반품 제2조 5항·제4조 4항 원문과 교차 확인 |
+| S-2 | 정책 확정판 반영 갱신 | ✅ | `faq.md`·`response-manual.md`·`return-guide.md`. 회원/결제 FAQ 신규·SLA 문구, "배송준비 전" 통일, 교환 차액·도서산간 편도/왕복·귀책불명 미수령·회수 1~3영업일·환불 제4조 4항(판매자 귀책 부분 반품) 반영, 반품 제2조 5항·제4조 4항 원문 교차 확인 완료. 정책 공백 잔여 없음 |
 
 ## 사람(의사결정자) 대기 항목 🙋
 

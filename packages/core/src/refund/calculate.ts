@@ -30,6 +30,21 @@ export type RefundReason =
   /** 단순 변심 반품 (환불 제1조 2호 + 반품 제4조 고객 귀책) */
   | "CHANGE_OF_MIND";
 
+/**
+ * 반품 귀책 구분 — 반품 제4조 표 / 환불 제4조 2·4항.
+ * - CUSTOMER: 단순 변심·주문 착오 → 회수비·소급 공제 적용 (제4조 2·3항)
+ * - SELLER: 파손·불량·오배송·공급 불가 → 공제 없음, 부분 반품 시 소급 미적용 (제4조 4항)
+ */
+export type RefundFaultParty = "CUSTOMER" | "SELLER";
+
+/**
+ * 사유에서 귀책을 유도한다 — 호출자가 명시(faultParty)하지 않을 때의 기본값.
+ * CHANGE_OF_MIND만 고객 귀책이고, 그 외(판매자 사유·발송 전 취소·결제 이상)는 SELLER 취급.
+ */
+export function deriveFaultParty(reason: RefundReason): RefundFaultParty {
+  return reason === "CHANGE_OF_MIND" ? "CUSTOMER" : "SELLER";
+}
+
 export interface RefundConfig {
   shipping: ShippingConfig;
   /** 반품(회수) 편도 배송비 — 반품 제4조 1항 (원) */
@@ -59,6 +74,12 @@ export interface RefundOrderSnapshot {
 
 export interface RefundRequest {
   reason: RefundReason;
+  /**
+   * 귀책 구분 (환불 제4조 2·4항). 생략 시 reason에서 유도(deriveFaultParty).
+   * 명시 케이스: 같은 CHANGE_OF_MIND 사유라도 검수 결과 판매자 귀책(파손 확인)으로
+   * 재분류되는 경우 SELLER를 직접 지정해 공제를 면제할 수 있다.
+   */
+  faultParty?: RefundFaultParty;
   order: RefundOrderSnapshot;
   /** 이번 환불 대상 상품 금액 (원) — 전체 환불이면 잔여 전액 */
   refundItemsTotal: number;
@@ -84,6 +105,8 @@ export interface RefundDeduction {
 }
 
 export interface RefundCalculation {
+  /** 적용된 귀책 구분 (감사·통지용) */
+  faultParty: RefundFaultParty;
   /** 상품 금액 환불분 (원) */
   itemsRefund: number;
   /** 배송비 환불분 — 전액 환불 사유에서만 발생 (원) */
@@ -116,11 +139,12 @@ export function calculateRefund(
   const remainingSubtotal = order.itemsSubtotal - prev - refundItemsTotal;
   const isFullOrderRefund = remainingSubtotal === 0;
 
+  const faultParty = req.faultParty ?? deriveFaultParty(req.reason);
   const deductions: RefundDeduction[] = [];
   let shippingRefund = 0;
   let retroactiveFeeApplied = false;
 
-  if (req.reason === "CHANGE_OF_MIND") {
+  if (faultParty === "CUSTOMER") {
     // 반품 회수비 (반품 제4조 1항) — 환불금 공제 방식 (환불 제4조 2항)
     deductions.push({
       type: "RETURN_PICKUP_FEE",
@@ -153,8 +177,10 @@ export function calculateRefund(
       retroactiveFeeApplied = true;
     }
   } else {
-    // 전액 환불 사유 (환불 제4조 1항): 공제 없음.
-    // 배송비는 주문 전체가 환불되는 최초 환불에서 전액 환급한다.
+    // 판매자 귀책·발송 전 취소·결제 이상 (환불 제4조 1·4항): 공제 없음.
+    // - 회수비·도서산간 가산·소급 공제 모두 미적용.
+    // - retroactiveFeeApplied 플래그를 소모하지 않는다 → 이후 고객 변심 부분 반품에서 정상 적용 (제4조 4항).
+    // - 최초 배송비는 주문 전체가 환불되는 최초 환불에서만 전액 환급 (부분이면 미환급 — 제4조 4항).
     if (isFullOrderRefund && prev === 0) {
       shippingRefund = order.shippingFeePaid;
     }
@@ -164,6 +190,7 @@ export function calculateRefund(
   const totalRefund = Math.max(0, refundItemsTotal + shippingRefund - deductionTotal);
 
   return {
+    faultParty,
     itemsRefund: refundItemsTotal,
     shippingRefund,
     deductions,

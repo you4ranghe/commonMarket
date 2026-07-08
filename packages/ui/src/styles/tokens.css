@@ -1,6 +1,6 @@
 /*
  * tokens.css — 자동 생성 파일. 직접 수정 금지.
- * 단일 출처: docs/design/tokens.json (v0.2.0, 2026-07-07)
+ * 단일 출처: docs/design/tokens.json (v0.3.0, 2026-07-08)
  * 재생성: packages/ui/scripts/generate-tokens.mjs  (pnpm --filter @common-market/ui tokens)
  */
 :root {
@@ -113,6 +113,8 @@
   --cm-color-badge-free-shipping-text: #195A4C;
   --cm-color-badge-return-restricted-bg: #FEF6EC;
   --cm-color-badge-return-restricted-text: #92400E;
+  --cm-color-badge-low-stock-bg: #FEF6EC;
+  --cm-color-badge-low-stock-text: #92400E;
 
   /* --- typography --- */
   --cm-font-family-base: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
