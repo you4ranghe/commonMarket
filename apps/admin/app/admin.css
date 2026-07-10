@@ -1,0 +1,329 @@
+/*
+ * apps/admin 전용 레이아웃·표·필터 스타일 (소유: developer — CLAUDE.md).
+ * 값은 전부 @common-market/ui 토큰 CSS 변수(--cm-*)만 사용한다 (임의 값 금지).
+ * 고객용 화면 컴포넌트(packages/ui)는 재사용하되, 어드민 셸/테이블은 여기서 정의.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cm-color-bg-page);
+  color: var(--cm-color-text-body);
+  font-family: Pretendard, "Pretendard Variable", -apple-system, "Malgun Gothic", sans-serif;
+  font-size: var(--cm-font-size-md);
+  line-height: var(--cm-line-height-normal);
+}
+
+/* ── 셸: 사이드바 + 메인 ─────────────────────────────────── */
+
+.adm-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.adm-sidebar {
+  flex: 0 0 220px;
+  background: var(--cm-color-neutral-900);
+  color: var(--cm-color-text-inverse);
+  padding: var(--cm-space-6) var(--cm-space-4);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.adm-logo {
+  font-size: var(--cm-font-size-lg);
+  font-weight: var(--cm-font-weight-bold);
+  padding: 0 var(--cm-space-3) var(--cm-space-6);
+}
+
+.adm-logo__sub {
+  display: block;
+  font-size: var(--cm-font-size-xs);
+  font-weight: var(--cm-font-weight-regular);
+  color: var(--cm-color-neutral-400);
+  margin-top: var(--cm-space-1);
+}
+
+.adm-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-1);
+}
+
+.adm-nav__link {
+  display: block;
+  padding: var(--cm-space-3);
+  border-radius: var(--cm-radius-md);
+  color: var(--cm-color-neutral-200);
+  text-decoration: none;
+  font-size: var(--cm-font-size-sm);
+}
+
+.adm-nav__link:hover {
+  background: var(--cm-color-neutral-800);
+  color: var(--cm-color-text-inverse);
+}
+
+.adm-nav__link--active {
+  background: var(--cm-color-action-primary);
+  color: var(--cm-color-action-primary-text);
+  font-weight: var(--cm-font-weight-semibold);
+}
+
+.adm-main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--cm-space-8) var(--cm-space-10) var(--cm-space-20);
+  max-width: 1200px;
+}
+
+/* ── 페이지 머리 ─────────────────────────────────────────── */
+
+.adm-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cm-space-4);
+  margin-bottom: var(--cm-space-6);
+}
+
+.adm-page-head h1 {
+  margin: 0;
+  font-size: var(--cm-font-size-2xl);
+  color: var(--cm-color-text-primary);
+}
+
+.adm-breadcrumb {
+  font-size: var(--cm-font-size-sm);
+  color: var(--cm-color-text-caption);
+  margin-bottom: var(--cm-space-2);
+}
+
+.adm-breadcrumb a {
+  color: var(--cm-color-text-link);
+}
+
+/* ── 카드/요약 ───────────────────────────────────────────── */
+
+.adm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--cm-space-4);
+  margin-bottom: var(--cm-space-8);
+}
+
+.adm-card {
+  background: var(--cm-color-bg-surface);
+  border: 1px solid var(--cm-color-border-default);
+  border-radius: var(--cm-radius-lg);
+  padding: var(--cm-space-5);
+}
+
+.adm-card__label {
+  font-size: var(--cm-font-size-sm);
+  color: var(--cm-color-text-caption);
+  margin: 0 0 var(--cm-space-2);
+}
+
+.adm-card__value {
+  font-size: var(--cm-font-size-3xl);
+  font-weight: var(--cm-font-weight-bold);
+  color: var(--cm-color-text-primary);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 필터 바 ─────────────────────────────────────────────── */
+
+.adm-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cm-space-3);
+  padding: var(--cm-space-4);
+  background: var(--cm-color-bg-surface);
+  border: 1px solid var(--cm-color-border-default);
+  border-radius: var(--cm-radius-lg);
+  margin-bottom: var(--cm-space-5);
+}
+
+.adm-filter .cm-input {
+  width: 240px;
+}
+
+/* select/textarea — cm-input과 동일 문법 (packages/ui에 select 컴포넌트 부재로 admin 정의) */
+.adm-select,
+.adm-textarea {
+  font: inherit;
+  color: var(--cm-color-text-body);
+  background: var(--cm-color-bg-surface);
+  border: 1px solid var(--cm-color-border-default);
+  border-radius: var(--cm-radius-md);
+  padding: 0 var(--cm-space-3);
+  height: var(--cm-size-control-md);
+}
+
+.adm-textarea {
+  height: auto;
+  min-height: 96px;
+  padding: var(--cm-space-3);
+  width: 100%;
+  resize: vertical;
+}
+
+.adm-select:focus-visible,
+.adm-textarea:focus-visible {
+  outline: none;
+  border-color: var(--cm-color-border-focus);
+  box-shadow: var(--cm-shadow-focus-ring);
+}
+
+/* ── 테이블 ──────────────────────────────────────────────── */
+
+.adm-table-wrap {
+  background: var(--cm-color-bg-surface);
+  border: 1px solid var(--cm-color-border-default);
+  border-radius: var(--cm-radius-lg);
+  overflow-x: auto;
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--cm-font-size-sm);
+}
+
+.adm-table th {
+  text-align: left;
+  font-weight: var(--cm-font-weight-semibold);
+  color: var(--cm-color-text-caption);
+  background: var(--cm-color-bg-surface-alt);
+  padding: var(--cm-space-3) var(--cm-space-4);
+  border-bottom: 1px solid var(--cm-color-border-default);
+  white-space: nowrap;
+}
+
+.adm-table td {
+  padding: var(--cm-space-3) var(--cm-space-4);
+  border-bottom: 1px solid var(--cm-color-border-default);
+  vertical-align: middle;
+}
+
+.adm-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.adm-table tbody tr:hover {
+  background: var(--cm-color-bg-surface-alt);
+}
+
+.adm-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.adm-table a {
+  color: var(--cm-color-text-link);
+  text-decoration: none;
+}
+
+.adm-table a:hover {
+  text-decoration: underline;
+}
+
+.adm-empty {
+  padding: var(--cm-space-10);
+  text-align: center;
+  color: var(--cm-color-text-caption);
+}
+
+.adm-count {
+  font-size: var(--cm-font-size-sm);
+  color: var(--cm-color-text-caption);
+  margin: 0 0 var(--cm-space-3);
+}
+
+/* ── 폼 ──────────────────────────────────────────────────── */
+
+.adm-form {
+  background: var(--cm-color-bg-surface);
+  border: 1px solid var(--cm-color-border-default);
+  border-radius: var(--cm-radius-lg);
+  padding: var(--cm-space-6);
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-4);
+}
+
+.adm-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cm-space-4);
+}
+
+.adm-form__section {
+  margin: var(--cm-space-4) 0 0;
+  padding-top: var(--cm-space-4);
+  border-top: 1px solid var(--cm-color-border-default);
+  font-size: var(--cm-font-size-lg);
+  font-weight: var(--cm-font-weight-semibold);
+  color: var(--cm-color-text-primary);
+}
+
+.adm-form__actions {
+  display: flex;
+  gap: var(--cm-space-3);
+  justify-content: flex-end;
+  padding-top: var(--cm-space-4);
+  border-top: 1px solid var(--cm-color-border-default);
+}
+
+/* ── 상세 정의 목록 (주문 상세) ──────────────────────────── */
+
+.adm-panel {
+  background: var(--cm-color-bg-surface);
+  border: 1px solid var(--cm-color-border-default);
+  border-radius: var(--cm-radius-lg);
+  padding: var(--cm-space-5) var(--cm-space-6);
+  margin-bottom: var(--cm-space-5);
+}
+
+.adm-panel h2 {
+  margin: 0 0 var(--cm-space-4);
+  font-size: var(--cm-font-size-lg);
+  color: var(--cm-color-text-primary);
+}
+
+.adm-dl {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  row-gap: var(--cm-space-2);
+  column-gap: var(--cm-space-4);
+  margin: 0;
+  font-size: var(--cm-font-size-sm);
+}
+
+.adm-dl dt {
+  color: var(--cm-color-text-caption);
+}
+
+.adm-dl dd {
+  margin: 0;
+  color: var(--cm-color-text-body);
+}
+
+.adm-actions-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cm-space-2);
+  align-items: center;
+}

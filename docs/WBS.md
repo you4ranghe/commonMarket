@@ -3,7 +3,7 @@
 > **이 문서가 프로젝트 상태의 단일 출처다.**
 > 새 세션은 이 문서를 가장 먼저 읽고, 각 에이전트는 작업 완료 시 **자기 담당 행만** 갱신한다.
 > 상태 값: `⬜ 대기` `🔵 진행중` `⏸ 중단` `✅ 완료` `🙋 사람결정대기`
-> 마지막 갱신: 2026-07-10 (개발: C-4 완료 — 상품 목록·상세·장바구니 화면을 U-3 컴포넌트로 조립, 목 데이터 실동작, next build 통과)
+> 마지막 갱신: 2026-07-10 (개발: C-6 완료 — apps/admin 셋업 + 상품·주문 관리 화면 목 데이터 실동작, admin/web build·core 테스트 122개 통과)
 
 ## 세션 재개 가이드
 
@@ -56,6 +56,7 @@
 | C-3 | 상세 API에 `lowStock` boolean 포함 (디자이너 요청) | ✅ | `packages/core/src/catalog/repository.ts` — `LOW_STOCK_THRESHOLD=10`, variant·상품 단위 lowStock 플래그(`ProductDetailVariant.lowStock`·`ProductDetailView.lowStock`). C-5 리포지토리에 반영 |
 | C-4 | Phase 2 상품 화면 조립 (목록·상세·장바구니) | ✅ | U-3 컴포넌트로 목 데이터 실동작 조립. **목록** `apps/web/app/products/_components/ProductBrowser.tsx`+`products/actions.ts`(카드/소분류탭/동물필터/정렬/더보기·결과수 P-6). **상세** `products/[id]/_components/PurchasePanel.tsx`+`products/[id]/page.tsx`(갤러리/옵션2축품절/lowStock/수량/담기·InfoTabs·배송반품안내). **장바구니** `cart/_components/CartView.tsx`+`cart/actions.ts`(localStorage 재검증·배송비·합계). 지원: `lib/{view-helpers,policy-content,cart-storage}.ts`, `lib/list-query.ts`(직렬화). core 서브패스 export 추가(`./cart`·`./shipping`, 클라이언트 번들 node:crypto 회피). next build 통과, core 테스트 104개 회귀 없음. 상세: `apps/web/README.md` |
 | C-5 | apps/web Phase 2 기반 셋업 | ✅ | 목 데이터 16 SKU(`packages/core/src/catalog/mock-data.ts`)·조회 포트+in-memory 구현(`repository.ts`·`in-memory-repository.ts`, 테스트 30개)·라우팅(`apps/web/app/products`·`products/[id]`·`cart`·`login`, `/`→`/products`, 쇼케이스→`/showcase`)·리포지토리 연결(`apps/web/lib/`). next build 통과. U-3 의존 마크업은 TODO(C-4) 플레이스홀더로 남김. 상세: `apps/web/README.md` |
+| C-6 | 관리자 페이지(apps/admin) 기반 셋업 + 상품·주문 관리 화면(목 데이터) | ✅ | apps/admin 부트스트랩(Next 15, 포트 3001)·사이드바 GNB·대시보드. **상품**: 목록(검색·카테고리·파생상태 필터)/등록/수정 — core 신규 관리자 포트 `catalog/admin-repository.ts`(검증 `validateAdminProductInput`)+`in-memory-admin-repository.ts`(MOCK_CATALOG 공유, 테스트 18개) 경유 in-memory 반영. **주문**: 목록(상태 필터)/상세/상태 변경 — `state-machine` 허용 전이만 버튼 노출, 주문 목 7건은 admin 로컬(`lib/orders.ts`). 신규 등록은 단일 variant만·옵션 축 편집기/Prisma 교체/인증은 TODO(`apps/admin/README.md`). admin·web build 통과, core 테스트 122개 통과 |
 
 ### CS (cs) — `docs/cs/`
 | ID | 작업 | 상태 | 산출물 / 재개 지침 |

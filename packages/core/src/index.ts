@@ -17,6 +17,9 @@ export * from "./catalog/product";
 export * from "./catalog/repository";
 export * from "./catalog/in-memory-repository";
 export * from "./catalog/mock-data";
+// 관리자 카탈로그 포트 — 등록/수정 포함 (백로그 E7-1, Phase 3 C-6)
+export * from "./catalog/admin-repository";
+export * from "./catalog/in-memory-admin-repository";
 
 // 장바구니 (specs/cart.md)
 export * from "./cart/cart";
