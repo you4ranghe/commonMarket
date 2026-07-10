@@ -12,7 +12,8 @@
  *  4. 웹훅/lookup()으로 결과 유실 복구 (5.7항)
  */
 
-export type PaymentProvider = "TOSS_PAYMENTS" | "PORTONE";
+/** MOCK은 실제 PG 연동 전 시뮬레이션 구현(`mock-gateway.ts`, Phase 3 C-7). */
+export type PaymentProvider = "TOSS_PAYMENTS" | "PORTONE" | "MOCK";
 
 /** 가상계좌는 Phase 3 (order-payment.md 2장 4항). */
 export type PaymentMethod = "CARD" | "EASY_PAY" | "VIRTUAL_ACCOUNT";

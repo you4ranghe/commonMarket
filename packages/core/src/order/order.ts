@@ -3,6 +3,7 @@
  * 상품명·옵션·단가·배송비는 주문 생성 시점 스냅샷으로 고정된다(5.2항).
  */
 
+import type { PaymentMethod } from "../payment/gateway";
 import type { ShippingRegion } from "../shipping/region";
 import type { OrderStatus } from "./state-machine";
 
@@ -31,6 +32,13 @@ export interface ShippingAddressSnapshot {
   requestNote?: string;
 }
 
+/** 결제 스냅샷 — 수단, PG 거래 키, 승인 일시 (6장 payment). 승인 확정 후 기록된다. */
+export interface OrderPaymentSnapshot {
+  method: PaymentMethod;
+  pgPaymentKey: string;
+  approvedAt?: Date;
+}
+
 export interface OrderAmounts {
   /** 상품 합계 (원) */
   itemsSubtotal: number;
@@ -53,6 +61,8 @@ export interface Order {
   amounts: OrderAmounts;
   /** 주문 생성 시점 무료배송 적용 여부 — 환불 소급 정산(refund.md 환불 제4조 3항) 판단용 */
   isFreeShippingApplied: boolean;
+  /** 결제 승인 확정 후 기록 — 결제대기 상태에서는 없음 */
+  payment?: OrderPaymentSnapshot;
   createdAt: Date;
   paidAt?: Date;
   deliveredAt?: Date;

@@ -24,13 +24,15 @@ export * from "./catalog/in-memory-admin-repository";
 // 장바구니 (specs/cart.md)
 export * from "./cart/cart";
 
-// 주문 — 상태 머신 / 주문번호 / 스냅샷 (specs/order-payment.md)
+// 주문 — 상태 머신 / 주문번호 / 스냅샷 / 생성 유스케이스 (specs/order-payment.md)
 export * from "./order/state-machine";
 export * from "./order/order-number";
 export * from "./order/order";
+export * from "./order/create-order";
 
-// 결제 — PG 추상화 포트 (specs/order-payment.md 5.6~5.7, policies/refund.md 제3조)
+// 결제 — PG 추상화 포트 + 목 게이트웨이 (specs/order-payment.md 5.6~5.7, policies/refund.md 제3조)
 export * from "./payment/gateway";
+export * from "./payment/mock-gateway";
 
 // 배송 — 지역 판별 / 배송비 계산 (policies/shipping.md 제3조)
 export * from "./shipping/region";

@@ -46,6 +46,8 @@ export interface CartRowView {
   selected: boolean;
   /** 재고에 맞춰 수량이 보정됐는지(안내용). */
   adjusted: boolean;
+  /** 반품 제한 품목 여부 — 주문서 고지(order-payment.md 5.9) 판단용. */
+  returnRestricted: boolean;
 }
 
 function animalOf(detail: ProductDetailView): "dog" | "cat" | "all" {
@@ -90,6 +92,7 @@ export async function resolveCartLines(lines: CartLineInput[]): Promise<CartRowV
         available: false,
         selected: false,
         adjusted: false,
+        returnRestricted: false,
       });
       continue;
     }
@@ -110,6 +113,7 @@ export async function resolveCartLines(lines: CartLineInput[]): Promise<CartRowV
         available: false,
         selected: false,
         adjusted: false,
+        returnRestricted: detail.returnRestricted,
       });
       continue;
     }
@@ -132,6 +136,7 @@ export async function resolveCartLines(lines: CartLineInput[]): Promise<CartRowV
         available: false,
         selected: false,
         adjusted: false,
+        returnRestricted: detail.returnRestricted,
       });
       continue;
     }
@@ -153,6 +158,7 @@ export async function resolveCartLines(lines: CartLineInput[]): Promise<CartRowV
       available: true,
       selected: line.selected,
       adjusted: clamp.adjusted,
+      returnRestricted: detail.returnRestricted,
     });
   }
 

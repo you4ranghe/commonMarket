@@ -129,8 +129,19 @@ export function PurchasePanel({
   };
 
   const onBuyNow = () => {
-    // 주문서(order-payment)는 Phase 3. 현재는 담은 뒤 장바구니로 이동한다(임시 흐름).
-    if (commitToCart()) router.push("/cart");
+    // 바로 구매 — 장바구니 미경유 주문서 직행(order-payment.md 2장 1항, C-4 임시 흐름 해소).
+    if (soldOutAll) return;
+    if (hasOptions && !optionVariant) {
+      setShowError(true);
+      optionsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const variant = activeVariant;
+    if (!variant || variant.soldOut) return;
+    const qty = clampQuantity(quantity, variant.stock).quantity;
+    router.push(
+      `/checkout?productId=${encodeURIComponent(productId)}&variantId=${encodeURIComponent(variant.id)}&quantity=${qty}`,
+    );
   };
 
   if (soldOutAll) {

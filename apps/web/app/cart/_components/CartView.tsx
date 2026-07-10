@@ -118,8 +118,8 @@ export function CartView() {
 
   const onOrder = () => {
     if (selectedCount === 0) return;
-    // 주문·결제(order-payment)는 Phase 3. 현재는 안내만 한다.
-    setToast("주문·결제 기능은 준비 중입니다 (Phase 3).");
+    // 주문서 진입(cart.md 2장 4항) — 선택 항목은 주문서가 localStorage에서 다시 읽어 재검증한다.
+    router.push("/checkout");
   };
 
   if (state === "loading") {
