@@ -34,3 +34,33 @@ export function parseListQuery(params: RawSearchParams): ProductListQuery {
     cursor: first(params.cursor) ?? null,
   };
 }
+
+/**
+ * ProductListQuery → URL 검색문자열 (parseListQuery의 역함수).
+ * 커서는 목록 이동 시 항상 초기화하므로 직렬화 대상에서 제외한다(더보기는 서버 액션이 담당).
+ * 기본값(NEWEST 정렬)은 URL을 깔끔히 유지하기 위해 생략한다.
+ */
+export function serializeListQuery(query: Partial<ProductListQuery>): string {
+  const params = new URLSearchParams();
+  if (query.categoryCode) params.set("category", query.categoryCode);
+  if (query.targetAnimal) params.set("animal", query.targetAnimal);
+  if (query.sort && query.sort !== "NEWEST") params.set("sort", query.sort);
+  if (query.minPrice !== undefined) params.set("minPrice", String(query.minPrice));
+  if (query.maxPrice !== undefined) params.set("maxPrice", String(query.maxPrice));
+  return params.toString();
+}
+
+/** 목록 링크 href — 검색문자열이 있으면 `?`를 붙인다. */
+export function listHref(query: Partial<ProductListQuery>): string {
+  const qs = serializeListQuery(query);
+  return qs ? `/products?${qs}` : "/products";
+}
+
+/** 필터(카테고리 외: 대상 동물·가격)가 하나라도 적용됐는지 — 결과 수 라벨 판단용(P-6 9장). */
+export function hasActiveFilter(query: ProductListQuery): boolean {
+  return (
+    query.targetAnimal !== undefined ||
+    query.minPrice !== undefined ||
+    query.maxPrice !== undefined
+  );
+}

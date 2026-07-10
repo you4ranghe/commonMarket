@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./cart": "./src/cart/cart.ts",
+    "./shipping": "./src/shipping/fee.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

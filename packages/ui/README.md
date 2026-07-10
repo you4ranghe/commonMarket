@@ -117,6 +117,62 @@ packages/ui/
 - 금액 계산(행 합계·현재가 기준)은 core 소관 — 이 컴포넌트는 받은 값을 표기만 한다.
 - soldout/stopped: 텍스트 토큰 강등 + 썸네일만 40% 흐림 + 체크박스 disabled + 스테퍼 비노출(삭제만 가능).
 
+## 상품 목록·상세 컴포넌트 (U-3 — product-list/product-detail 시안)
+
+근거: `docs/design/screens/product-list.md`·`product-detail.md`, `design-system.md` 5·6·10장.
+core 조회 타입(`ProductListCard`/`ProductDetailView`/`ProductDetailVariant`)을 그대로 수용하도록 props를 설계했다.
+스타일은 `src/styles/product.css`(공유 프리미티브 `cm-thumb-placeholder`·`cm-chip`·`cm-menu` 포함).
+
+### ProductCard (`href`, `linkComponent`, `thumbnailUrl`, `name`, `animal`, `price`, `priceRange`, `originalPrice`, `discountRate`, `soldOut`)
+- 라우팅: 기본 `<a href>`. Next.js는 `linkComponent={Link}` + `href` 주입(내부 상태·데이터 페칭 없음).
+- 표기 우선순위(5장): 대상 동물 뱃지 → 상품명(2줄 말줄임) → 판매가 → 정가(취소선)·할인율.
+- 연결: `price`/`originalPrice`/`discountRate`는 **표기 전용** — 할인율 계산은 core. `priceRange`면 "12,900원~"(대표 variant 최저가).
+- `soldOut`: 썸네일 오버레이 + [품절] 라벨 + 본문 텍스트 강등, **클릭(상세 진입)은 유지**. 썸네일 로드 실패 시 발자국 플레이스홀더 자동.
+
+### FilterChip (`variant`, `selected`, `onRemove`, `onClick`, children=라벨)
+- `variant="select"`: 토글형 — `selected`로 `aria-pressed`, 선택 시 체크 아이콘 + `bg.secondarySubtle`(색 단독 금지).
+- `variant="remove"`: 적용된 필터 제거형 — 칩 전체가 제거 버튼(우측 ×), `aria-label="필터 제거: {라벨}"`, 클릭은 `onRemove`.
+- 필터 상태(적용/해제)·"필터 초기화"는 소비 측 소유. `cm-chip` CSS는 CategoryTabs와 공유.
+
+### CategoryTabs (`items[{value,label,href?}]`, `activeValue`, `onSelect`, `linkComponent`, `ariaLabel`)
+- 소분류 내비게이션(단일 선택). `href` 있으면 링크(`aria-current="page"`), 없으면 버튼(`aria-pressed`)로 렌더.
+- "전체" 탭은 소비 측이 `items` 맨 앞에 배치. 가로 스크롤 목록. FilterChip과 시맨틱이 달라 별도 컴포넌트.
+
+### SortDropdown (`options[{value,label}]`, `value`, `onChange`, `ariaLabel`)
+- controlled: 정렬 값은 `value`/`onChange` 위임. 열림/닫힘·바깥 클릭 닫기는 순수 뷰 상태(내부). 미노출 항목은 `options`에서 제외.
+- 접근성: 트리거 `aria-haspopup="listbox"`/`aria-expanded`, 패널 `role="listbox"`/`option`, ESC·ArrowDown 키. 패널은 우측 정렬(`cm-menu` 공유).
+
+### LoadMoreButton (`loadedCount`, `totalCount`, `loading`, `onClick`, `label`)
+- Secondary md, 폭 240px(10.4장). 무한 스크롤 금지. `loadedCount`+`totalCount` 둘 다 있으면 "(24/57)" 병기(P-6 결정으로 전체 수는 P1 — 선택적).
+- 전부 로드되면 소비 측에서 버튼 자체를 제거. `loading` 중 스피너+disabled.
+
+### ImageGallery (`images[{url,alt?}]`, `selectedIndex?`, `onSelect?`, `productName?`)
+- 대표 이미지 1:1 + 썸네일 캐러셀(64px, 가로 스크롤, 선택 2px `action.primary`). 로드 실패 시 발자국 플레이스홀더(ProductCard와 공통).
+- 선택 상태는 uncontrolled(내부) 기본, `selectedIndex`/`onSelect` 주면 controlled. 썸네일은 실제 버튼(←→↑↓ 키 이동).
+
+### OptionSelect (`label`, `options[{value,label,soldOut?}]`, `value`, `onChange`, `placeholder`, `error`, `disabled`)
+- variant 축 선택 드롭다운(트리거=입력필드 형태 4.2장). controlled: `value`/`onChange`. 열림/닫힘은 내부 뷰 상태.
+- 품절 값: `option.soldOut` → `text.disabled` + [품절] 뱃지 + 선택 불가(`aria-disabled`, 목록에서 숨기지 않음). 2축 조합 갱신·딥링크 초기화는 개발 소관.
+- `error`: 옵션 미선택 등 인라인 안내(`caption text.error`, `role="alert"`, `aria-invalid`/`aria-describedby` 자동 배선).
+
+### OptionSummary (`optionText`, `quantity`, `minQuantity`, `maxQuantity`, `lineTotal`, `lowStock`, `loading`, 스테퍼 핸들러)
+- 옵션 상품 전용 선택 요약 박스(`bg.surfaceAlt`): 선택 옵션명 / QuantityStepper(4.5장) / 행 합계(price).
+- 스테퍼 연결(`onDecrement`/`onIncrement`/`onQuantityInputChange`/`onQuantityInputBlur`)은 QuantityStepper 규약과 동일 — 범위 보정·재고 토스트는 개발.
+- `lowStock`(재고 10개 미만, core C-3 `lowStock` boolean): [품절 임박] 뱃지 — **정확 수량 미표기**. `lineTotal`은 core 계산값 표기만.
+- 단일 variant 상품은 이 박스 없이 스테퍼만 노출(소비 측 조립).
+
+### InfoTabs (`tabs[{id,label,content}]`, `activeId?`, `onTabChange?`, `defaultActiveId?`, `ariaLabel`)
+- 탭 콘텐츠는 `content`(ReactNode) 슬롯 — 하드코딩 없이 소비 측 주입. 활성 탭 controlled(`activeId`) 또는 uncontrolled(`defaultActiveId`).
+- 접근성: `role="tablist"/"tab"/"tabpanel"` 배선 + ←→/Home/End 키(WAI-ARIA 탭 패턴). 리뷰(P1) 등 미노출 탭은 `tabs`에서 제외(자리 예약 불요).
+
+### SpecTable (`rows[{label,value}]`, `caption?`)
+- 2열 속성 표(상품 정보·배송비 표 공용). 값은 ReactNode 허용 — KC 인증번호 병기·무료배송 뱃지 등 조합 표기.
+- 행 순서는 소비 측이 `product-attributes.md` 4장 정의 순서대로 주입. `caption`은 스크린리더용.
+
+### PolicyNotice (`tone`, children=문구, `action?`, `hideIcon?`)
+- 정책 고지 배너. `tone`(`warning|info|error`). warning은 반품 제한 배너(⚠ + 문구 + TextLink "자세히" 새 탭), info는 배송비 소급 공제 표준 문구(반품 제4조 4항) 강조 박스.
+- **문구·링크는 정책 데이터로 주입(하드코딩 금지)** — 정책 원문 인용만. 상시 안내라 `role="alert"` 아님.
+
 ### formatPrice(amount: number): string
 - "12,900원" 형식(7장). 표기 전용 — 금액 계산은 core에서.
 

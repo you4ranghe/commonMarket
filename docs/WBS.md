@@ -3,7 +3,7 @@
 > **이 문서가 프로젝트 상태의 단일 출처다.**
 > 새 세션은 이 문서를 가장 먼저 읽고, 각 에이전트는 작업 완료 시 **자기 담당 행만** 갱신한다.
 > 상태 값: `⬜ 대기` `🔵 진행중` `⏸ 중단` `✅ 완료` `🙋 사람결정대기`
-> 마지막 갱신: 2026-07-08 (총괄: U-3 중단·스냅샷 커밋)
+> 마지막 갱신: 2026-07-10 (개발: C-4 완료 — 상품 목록·상세·장바구니 화면을 U-3 컴포넌트로 조립, 목 데이터 실동작, next build 통과)
 
 ## 세션 재개 가이드
 
@@ -46,7 +46,7 @@
 |---|---|---|---|
 | U-1 | 공용 컴포넌트 15종 + 토큰 CSS 변환 | ✅ | `src/components/`, `scripts/generate-tokens.mjs`. 타입체크 통과 |
 | U-2 | README 사용법·개발 연결 규약 | ✅ | `packages/ui/README.md` (컴포넌트별 데이터/핸들러 연결 지점, 토큰 매핑, 접근성, 디자이너·개발 요청사항). tokens.css v0.3.0 재생성 |
-| U-3 | 상품 화면용 신규 컴포넌트 8건 (디자이너 요청) | ⏸ | **중단 지점: product.css(신규 컴포넌트 스타일) 작성 직전.** 완료됨: tsx 11개 파일 생성(ProductCard, FilterChip, CategoryTabs, SortDropdown, LoadMoreButton, ImageGallery, OptionSelect, OptionSummary, InfoTabs, SpecTable, PolicyNotice), D-4 토큰 반영(tokens.css 재생성, Badge·icons·button/badge/patterns.css 수정). **미완: ① 신규 컴포넌트 CSS(product.css 등) ② `packages/ui/src/index.ts`에 export 추가 ③ README 연결 규약 ④ `tsc --noEmit` 통과 검증.** 근거: `screens/product-list.md`·`product-detail.md` 요청사항, core 조회 타입(ProductListCard/ProductDetailView/ProductDetailVariant) 그대로 수용 |
+| U-3 | 상품 화면용 신규 컴포넌트 11종 (디자이너 요청) | ✅ | tsx 11종(ProductCard, FilterChip, CategoryTabs, SortDropdown, LoadMoreButton, ImageGallery, OptionSelect, OptionSummary, InfoTabs, SpecTable, PolicyNotice) + `src/styles/product.css`(styles.css에 연결, 공유 프리미티브 cm-thumb-placeholder·cm-chip·cm-menu 포함) + `src/index.ts` export 11종 + `README.md` 연결 규약. InfoTabs 키보드 이동 타입오류(noUncheckedIndexedAccess) 수정. `tsc --noEmit` 통과. 근거: `screens/product-list.md`·`product-detail.md`, core 조회 타입 그대로 수용. → 개발 C-4 착수 가능 |
 
 ### 개발 (developer) — `packages/core/`, `apps/*`
 | ID | 작업 | 상태 | 산출물 / 재개 지침 |
@@ -54,7 +54,7 @@
 | C-1 | 코어 도메인 모델 + Prisma 스키마 + 테스트 69개 | ✅ | `packages/core/` 전체. 테스트 전부 통과 |
 | C-2 | 환불 계산 귀책 구분 수정 | ✅ | `packages/core/src/refund/calculate.ts`(faultParty 입력·deriveFaultParty 추가), `calculate.test.ts`(귀책 케이스 5건 추가). 테스트 74개 전체 통과. 환불 제4조 4항 반영 |
 | C-3 | 상세 API에 `lowStock` boolean 포함 (디자이너 요청) | ✅ | `packages/core/src/catalog/repository.ts` — `LOW_STOCK_THRESHOLD=10`, variant·상품 단위 lowStock 플래그(`ProductDetailVariant.lowStock`·`ProductDetailView.lowStock`). C-5 리포지토리에 반영 |
-| C-4 | Phase 2 상품 화면 조립 (목록·상세·장바구니) | ⬜ | U-3 컴포넌트 확정 후 착수. 목 데이터로 실제 동작. 근거: `specs/product-list.md`·`product-detail.md`·`cart.md` |
+| C-4 | Phase 2 상품 화면 조립 (목록·상세·장바구니) | ✅ | U-3 컴포넌트로 목 데이터 실동작 조립. **목록** `apps/web/app/products/_components/ProductBrowser.tsx`+`products/actions.ts`(카드/소분류탭/동물필터/정렬/더보기·결과수 P-6). **상세** `products/[id]/_components/PurchasePanel.tsx`+`products/[id]/page.tsx`(갤러리/옵션2축품절/lowStock/수량/담기·InfoTabs·배송반품안내). **장바구니** `cart/_components/CartView.tsx`+`cart/actions.ts`(localStorage 재검증·배송비·합계). 지원: `lib/{view-helpers,policy-content,cart-storage}.ts`, `lib/list-query.ts`(직렬화). core 서브패스 export 추가(`./cart`·`./shipping`, 클라이언트 번들 node:crypto 회피). next build 통과, core 테스트 104개 회귀 없음. 상세: `apps/web/README.md` |
 | C-5 | apps/web Phase 2 기반 셋업 | ✅ | 목 데이터 16 SKU(`packages/core/src/catalog/mock-data.ts`)·조회 포트+in-memory 구현(`repository.ts`·`in-memory-repository.ts`, 테스트 30개)·라우팅(`apps/web/app/products`·`products/[id]`·`cart`·`login`, `/`→`/products`, 쇼케이스→`/showcase`)·리포지토리 연결(`apps/web/lib/`). next build 통과. U-3 의존 마크업은 TODO(C-4) 플레이스홀더로 남김. 상세: `apps/web/README.md` |
 
 ### CS (cs) — `docs/cs/`

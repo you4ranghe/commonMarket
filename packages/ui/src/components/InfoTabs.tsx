@@ -54,11 +54,11 @@ export function InfoTabs({
     else if (e.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
     else if (e.key === "Home") next = 0;
     else if (e.key === "End") next = tabs.length - 1;
-    if (next >= 0) {
+    const nextTab = next >= 0 ? tabs[next] : undefined;
+    if (nextTab) {
       e.preventDefault();
-      const id = tabs[next].id;
-      select(id);
-      btnRefs.current[id]?.focus();
+      select(nextTab.id);
+      btnRefs.current[nextTab.id]?.focus();
     }
   };
 

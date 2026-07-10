@@ -1,18 +1,33 @@
 /**
- * 상품 상세 (product-detail.md). 서버 컴포넌트에서 repository.getDetail()로 목 데이터를
- * 페칭한다. 없는/판매중지 상품은 notFound()(5장 5항).
+ * 상품 상세 (product-detail.md). 서버 컴포넌트에서 repository.getDetail()로 목 데이터를 페칭한다.
+ * 없는/판매중지 상품은 notFound()(5장 5항). 조립(C-4): 이미지 갤러리·핵심 정보·구매 패널·정보 탭.
  *
- * ⚠️ TODO(C-4): 이미지 갤러리·옵션 선택·정보 탭·행동 바 마크업은 임시 플레이스홀더다.
- *    U-3 신규 컴포넌트(ImageGallery, OptionSelect, InfoTabs/SpecTable/PolicyNotice,
- *    StickyActionBar 확장)와 옵션 선택-가격-재고 연동(클라이언트 상태)을 여기서 조립한다.
- *    데이터 계약(ProductDetailView)은 core 포트에 고정 — 마크업/상호작용만 얹으면 된다.
- *    배송·반품 안내 블록(4장 6항)은 정책 데이터 참조 렌더링으로 C-4에서 연결.
+ * 옵션-가격-재고 연동과 담기(상호작용)는 PurchasePanel(클라이언트)로 분리한다(5장 1~3항).
+ * 배송·반품 안내 공통 블록(4장 6항)은 정책 콘텐츠(lib/policy-content) 참조 렌더링 — 하드코딩 금지.
  */
 
 import { notFound } from "next/navigation";
-import { formatPrice } from "@common-market/ui";
+import { DEFAULT_SHIPPING_CONFIG } from "@common-market/core";
+import {
+  Badge,
+  formatPrice,
+  ImageGallery,
+  InfoTabs,
+  PolicyNotice,
+  SpecTable,
+  TextLink,
+  type InfoTab,
+} from "@common-market/ui";
 
 import { getProductRepository } from "@/lib/catalog";
+import {
+  RETURN_DEDUCTION_NOTICE,
+  RETURN_RESTRICTED_NOTICE,
+  RETURN_SUMMARY,
+  SHIPPING_FEE_ROWS,
+} from "@/lib/policy-content";
+import { animalBadge } from "@/lib/view-helpers";
+import { PurchasePanel } from "./_components/PurchasePanel";
 
 export default async function ProductDetailPage({
   params,
@@ -23,93 +38,91 @@ export default async function ProductDetailPage({
   const detail = await getProductRepository().getDetail(id);
   if (!detail) notFound();
 
+  const freeShipping = formatPrice(DEFAULT_SHIPPING_CONFIG.freeShippingThreshold);
+
+  const tabs: InfoTab[] = [
+    {
+      id: "description",
+      label: "상세 설명",
+      content: <p style={{ lineHeight: 1.7, whiteSpace: "pre-line" }}>{detail.description}</p>,
+    },
+    {
+      id: "specs",
+      label: "상품 정보",
+      content: (
+        <SpecTable
+          caption="상품 정보"
+          rows={detail.specs.map((row) => ({ label: row.name, value: row.value }))}
+        />
+      ),
+    },
+    {
+      id: "delivery",
+      label: "배송·반품 안내",
+      content: (
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <SpecTable caption="배송비 안내" rows={SHIPPING_FEE_ROWS} />
+          <p style={{ fontSize: 14, lineHeight: 1.7 }}>{RETURN_SUMMARY}</p>
+          <PolicyNotice tone="info" hideIcon>
+            {RETURN_DEDUCTION_NOTICE}
+          </PolicyNotice>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: "24px 20px 120px" }}>
-      <nav style={{ fontSize: 12, color: "#a8a29e", marginBottom: 12 }}>
+      <nav style={{ fontSize: 12, color: "var(--cm-color-text-tertiary, #a8a29e)", marginBottom: 12 }}>
         {detail.categoryPath.map((c) => c.name).join(" › ")}
       </nav>
 
-      <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
-        {/* TODO(C-4): <ImageGallery images={detail.images} /> (U-3) */}
-        <div
-          style={{
-            width: 320,
-            aspectRatio: "1 / 1",
-            background: "#f5f5f4",
-            borderRadius: 12,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "#a8a29e",
-          }}
-        >
-          이미지 {detail.images.length}장 (C-4)
+      <div style={{ display: "flex", gap: 32, flexWrap: "wrap", alignItems: "flex-start" }}>
+        <div style={{ width: 360, maxWidth: "100%" }}>
+          <ImageGallery
+            images={detail.images.map((url) => ({ url }))}
+            productName={detail.name}
+          />
         </div>
 
-        <div style={{ flex: 1, minWidth: 260 }}>
-          <div style={{ fontSize: 12, color: "#78716c" }}>{detail.targetAnimal}</div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, margin: "4px 0 12px" }}>
-            {detail.name}
-          </h1>
-          <div style={{ fontSize: 20, fontWeight: 700 }}>
-            {formatPrice(detail.representativePrice)}
-            {detail.priceRange ? "~" : ""}
+        <div style={{ flex: 1, minWidth: 280 }}>
+          <div style={{ marginBottom: 8 }}>
+            <Badge variant={animalBadge(detail.targetAnimal)} />
           </div>
-          {detail.lowStock ? (
-            <div style={{ color: "#B14E1C", fontSize: 13, marginTop: 4 }}>품절 임박</div>
-          ) : null}
-          {detail.saleStatus === "SOLD_OUT" ? (
-            <div style={{ color: "#a8a29e", fontSize: 13, marginTop: 4 }}>품절</div>
-          ) : null}
+          <h1 style={{ fontSize: 22, fontWeight: 800, margin: "0 0 8px" }}>{detail.name}</h1>
+          <p style={{ fontSize: 13, color: "var(--cm-color-text-secondary, #78716c)", margin: "0 0 8px" }}>
+            {freeShipping} 이상 무료배송
+          </p>
 
-          {detail.returnRestricted ? (
-            <p
-              style={{
-                marginTop: 12,
-                padding: 10,
-                background: "#fef3f2",
-                borderRadius: 8,
-                fontSize: 13,
-                color: "#b42318",
-              }}
-            >
-              ⚠ 위생·미용용품은 개봉 시 반품이 제한됩니다.
-              {/* TODO(C-4): PolicyNotice로 교체 + 반품 제2조 5항 링크 (정책 참조 렌더링) */}
-            </p>
-          ) : null}
+          {detail.returnRestricted && (
+            <div style={{ marginTop: 12 }}>
+              <PolicyNotice
+                tone="warning"
+                action={
+                  <TextLink href="#info" className="cm-textlink">
+                    자세히
+                  </TextLink>
+                }
+              >
+                {RETURN_RESTRICTED_NOTICE}
+              </PolicyNotice>
+            </div>
+          )}
 
-          {/* TODO(C-4): OptionSelect(optionAxes/variants) + QuantityStepper +
-              선택 요약 + StickyActionBar(장바구니 담기/바로 구매). 옵션-가격-재고 연동은
-              클라이언트 컴포넌트로 분리 (product-detail.md 5장 1~3항). */}
-          <div style={{ marginTop: 16, fontSize: 13, color: "#78716c" }}>
-            옵션 {detail.optionAxes.map((a) => a.name).join(" / ") || "단일"} · variant{" "}
-            {detail.variants.length}종 — 선택 UI는 C-4
-          </div>
+          <PurchasePanel
+            productId={detail.productId}
+            name={detail.name}
+            representativePrice={detail.representativePrice}
+            priceRange={detail.priceRange}
+            soldOutAll={detail.saleStatus === "SOLD_OUT"}
+            optionAxes={detail.optionAxes}
+            variants={detail.variants}
+          />
         </div>
       </div>
 
-      {/* TODO(C-4): InfoTabs — 상세 설명 / 상품 정보(SpecTable) / 배송·반품 안내(공통) */}
-      <section style={{ marginTop: 40 }}>
-        <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>상품 정보</h2>
-        <table style={{ fontSize: 14, borderCollapse: "collapse" }}>
-          <tbody>
-            {detail.specs.map((row) => (
-              <tr key={row.code}>
-                <th
-                  style={{
-                    textAlign: "left",
-                    padding: "6px 24px 6px 0",
-                    color: "#78716c",
-                    fontWeight: 500,
-                  }}
-                >
-                  {row.name}
-                </th>
-                <td style={{ padding: "6px 0" }}>{row.value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <section id="info" style={{ marginTop: 48 }}>
+        <InfoTabs tabs={tabs} ariaLabel="상품 상세 정보" />
       </section>
     </main>
   );

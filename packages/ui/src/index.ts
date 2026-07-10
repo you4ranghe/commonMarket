@@ -47,5 +47,31 @@ export type { SelectableCardProps } from "./components/SelectableCard";
 export { CartItemRow } from "./components/CartItemRow";
 export type { CartItemRowProps, CartItemStatus, CartItemAnimal } from "./components/CartItemRow";
 
+// 상품 목록 (product-list 시안)
+export { ProductCard } from "./components/ProductCard";
+export type { ProductCardProps, ProductCardAnimal } from "./components/ProductCard";
+export { FilterChip } from "./components/FilterChip";
+export type { FilterChipProps, FilterChipVariant } from "./components/FilterChip";
+export { CategoryTabs } from "./components/CategoryTabs";
+export type { CategoryTabsProps, CategoryTabItem } from "./components/CategoryTabs";
+export { SortDropdown } from "./components/SortDropdown";
+export type { SortDropdownProps, SortOption } from "./components/SortDropdown";
+export { LoadMoreButton } from "./components/LoadMoreButton";
+export type { LoadMoreButtonProps } from "./components/LoadMoreButton";
+
+// 상품 상세 (product-detail 시안)
+export { ImageGallery } from "./components/ImageGallery";
+export type { ImageGalleryProps, GalleryImage } from "./components/ImageGallery";
+export { OptionSelect } from "./components/OptionSelect";
+export type { OptionSelectProps, ProductOption } from "./components/OptionSelect";
+export { OptionSummary } from "./components/OptionSummary";
+export type { OptionSummaryProps } from "./components/OptionSummary";
+export { InfoTabs } from "./components/InfoTabs";
+export type { InfoTabsProps, InfoTab } from "./components/InfoTabs";
+export { SpecTable } from "./components/SpecTable";
+export type { SpecTableProps, SpecRow } from "./components/SpecTable";
+export { PolicyNotice } from "./components/PolicyNotice";
+export type { PolicyNoticeProps, PolicyNoticeTone } from "./components/PolicyNotice";
+
 // 유틸
 export { formatPrice } from "./utils/format";
